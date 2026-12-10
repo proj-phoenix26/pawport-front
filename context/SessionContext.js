@@ -1,0 +1,44 @@
+import { createContext, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+export const SessionContext = createContext();
+
+export const SessionContextProvider = ({ children }) => {
+  const [token, setToken] = useState(null);
+  const [userId, setUserId] = useState(null);
+
+  const signIn = async (token, userId) => {
+    if (!token || !userId) {
+      throw new Error("Both token and userId must be provided to sign in");
+    }
+    try {
+      await AsyncStorage.multiSet([
+        ["token", token],
+        ["userId", userId],
+      ]);
+
+      setToken(token);
+      setUserId(userId);
+    } catch (error) {
+      console.error("Failed to save session", error);
+      throw error;
+    }
+  };
+
+  const signOut = async () => {
+    try {
+      await AsyncStorage.multiRemove(["token", "userId"]);
+      setToken(null);
+      setUserId(null);
+    } catch (error) {
+      console.error("Failed to clear session", error);
+      throw error;
+    }
+  };
+
+  return (
+    <SessionContext.Provider value={{ signIn, signOut, token, userId }}>
+      {children}
+    </SessionContext.Provider>
+  );
+};
