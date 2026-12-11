@@ -1,5 +1,6 @@
 import { Tabs } from "expo-router";
 import { Feather } from "@react-native-vector-icons/feather";
+import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons";
 // Pour gérer le style des boutons du tabs
 import { Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -62,7 +63,12 @@ const MainLayout = () => {
           options={{
             title: "Animaux",
             tabBarIcon: ({ color, size }) => (
-              <Feather name="list" size={size} color={color} />
+              // Empreinte de patte en contour
+              <MaterialDesignIcons
+                name="paw-outline"
+                size={size}
+                color={color}
+              />
             ),
           }}
         />
