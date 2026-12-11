@@ -30,33 +30,8 @@ export const SessionContextProvider = ({ children }) => {
 
   // Restaure la session utilisateur au démarrage de l'application
   useEffect(() => {
-    const restoreSession = async () => {
-      try {
-        const testToken = process.env.EXPO_PUBLIC_TEST_TOKEN;
-        const testUserId = process.env.EXPO_PUBLIC_TEST_USER_ID;
-        // Restaure la session si les deux informations sont présentes
-        if (testToken && testUserId) {
-          setToken(testToken);
-          setUserId(testUserId);
-        } else {
-          // Récupère les informations enregistrées lors de la connexion
-          const storedToken = await AsyncStorage.getItem("token");
-          const storedUserId = await AsyncStorage.getItem("userId");
-          if (storedToken && storedUserId) {
-            setToken(storedToken);
-            setUserId(storedUserId);
-          }
-        }
-      } catch (error) {
-        // Affiche une éventuelle erreur de lecture du stockage local
-        console.error("Erreur restauration de la session :", error.message);
-      } finally {
-        // Indique au RootNavigator que la restauration est terminée
-        setIsRestoringSession(false);
-      }
-    };
-
-    restoreSession();
+    setToken(null);
+    setUserId(null);
   }, []);
 
   // Enregistre la session lors de la connexion

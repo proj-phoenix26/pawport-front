@@ -3,7 +3,12 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+<<<<<<< HEAD
     "@react-native-async-storage/async-storage": "2.2.0",
+=======
+    "@expo/vector-icons": "^15.0.3",
+    "@react-native-async-storage/async-storage": "^3.1.1",
+>>>>>>> 1b7a3d5 (beginings of login page)
     "@react-native-vector-icons/feather": "^14.0.0",
     "@react-native-vector-icons/material-design-icons": "^14.0.0",
     "@react-native-vector-icons/fontawesome": "^14.0.0",
