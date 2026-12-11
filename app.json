@@ -20,6 +20,10 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "scheme": "pawport-front"
+    "scheme": "pawport-front",
+    "plugins": [
+      "@react-native-vector-icons/feather",
+      "expo-font"
+    ]
   }
 }

@@ -1,4 +1,4 @@
-import { createContext, useState } from "react";
+import { createContext, useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export const SessionContext = createContext();
@@ -6,6 +6,12 @@ export const SessionContext = createContext();
 export const SessionContextProvider = ({ children }) => {
   const [token, setToken] = useState(null);
   const [userId, setUserId] = useState(null);
+
+  // Session temporaire pour tester le layout
+  useEffect(() => {
+    setToken("test-token");
+    setUserId("test-user-id");
+  }, []);
 
   const signIn = async (token, userId) => {
     if (!token || !userId) {
