@@ -9,8 +9,8 @@ export const SessionContextProvider = ({ children }) => {
 
   // Session temporaire pour tester le layout
   useEffect(() => {
-    setToken("test-token");
-    setUserId("test-user-id");
+    setToken(null);
+    setUserId(null);
   }, []);
 
   const signIn = async (token, userId) => {
