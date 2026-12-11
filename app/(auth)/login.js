@@ -5,9 +5,8 @@ import {
   TouchableOpacity,
   View,
   TextInput,
-  ActivityIndicator,
 } from "react-native";
-import { useState, useContext, useEffect } from "react";
+import { useState } from "react";
 import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import { SessionContext } from "../../context/SessionContext";
 import axios from "axios";
@@ -44,9 +43,7 @@ const Login = () => {
     }
   };
 
-  return isLoading ? (
-    <ActivityIndicator />
-  ) : (
+  return (
     <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.logo}>
@@ -55,23 +52,21 @@ const Login = () => {
         <Text>Pawport</Text>
       </View>
       <View style={styles.insert}>
-        <View style={styles.loginButtons}>
+        <View>
           <TouchableOpacity>
             <Text>Connexion</Text>
           </TouchableOpacity>
           <TouchableOpacity>
-            <Link href="/signup">
-              <Text>Inscription</Text>
-            </Link>
+            <Text>Inscription</Text>
           </TouchableOpacity>
         </View>
         <View>
           <Text style={styles.welcome}>Bienvenue !</Text>
-          <Text style={styles.welcomeText}>
+          <Text>
             Retrouve les passeports, les soins et les rappels de tes compagnons
             au même endroit.
           </Text>
-          <Text style={styles.inputText}>Adresse e-mail</Text>
+          <Text>Adresse e-mail</Text>
           <TextInput
             style={styles.input}
             placeholder="camille@example.com"
@@ -81,7 +76,7 @@ const Login = () => {
             }}
             value={email}
           />
-          <Text style={styles.inputText}>Mot de passe</Text>
+          <Text>Mot de passe</Text>
           <TextInput
             style={styles.input}
             placeholder=""
@@ -186,62 +181,24 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  header: {
-    display: "flex",
-    marginBottom: 20,
-    fontSize: 15,
-    fontWeight: "bold",
-  },
-  logo: {
-    backgroundColor: "#1A3E32",
-    borderRadius: 10,
-    height: 32,
-    width: 32,
-  },
+  header: { display: "flex" },
+  logo: { backgroundColor: "#1A3E32", borderRadius: 10, height: 32, width: 32 },
   insert: {
     height: 450,
-    marginLeft: 15,
-    marginRight: 15,
+    width: 305,
     backgroundColor: "#ffffff",
-    borderRadius: 15,
+    borderRadius: 10,
     padding: 20,
   },
-  loginButtons: {
-    width: 130,
-    height: 35,
-    backgroundColor: "#EDF2E8",
-    borderRadius: 10,
-    display: "flex",
-    marginBottom: 30,
-  },
-  welcome: {
-    color: "#18372E",
-    fontSize: 27,
-    marginBottom: 15,
-    fontWeight: "bold",
-  },
+  welcome: { color: "#18372E", fontSize: 1 },
   input: {
     height: 40,
     width: 260,
     backgroundColor: "#FCFCF8",
     borderColor: "#87998C",
     borderRadius: 5,
-    marginBottom: 15,
   },
-  inputText: {
-    color: "#1E3A31",
-    fontSize: 15,
-    fontWeight: 500,
-    marginBottom: 10,
-  },
-  welcomeText: { color: "#617369", fontSize: 14, marginBottom: 25 },
-  caracterText: { color: "#8A9B8E", fontSize: 15, marginBottom: 17 },
-  loginButton: { backgroundColor: "#1A3E32", borderRadius: 10, height: 35 },
-  loginButtonText: {
-    color: "#ffffff",
-    fontSize: 14,
-    fontWeight: "bold",
-    textAlign: "center",
-    alignItems: "center",
-  },
+  caracterText: { color: "#8A9B8E", fontSize: 12, marginBottom: 17 },
+  loginButton: { backgroundColor: "#1A3E32", borderRadius: 5 },
+  loginButtonText: { color: "#ffffff" },
 });
