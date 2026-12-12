@@ -72,6 +72,18 @@ const MainLayout = () => {
           ),
         }}
       />
+      <Tabs.Screen
+        name="account"
+        options={{
+          title: "Mon compte",
+          // Masque le bouton dans la barre de navigation
+          tabBarButton: () => null,
+          // Supprime l'espace occupé par le bouton
+          tabBarItemStyle: {
+            display: "none",
+          },
+        }}
+      />
     </Tabs>
   );
 };

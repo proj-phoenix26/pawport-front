@@ -1,17 +1,23 @@
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, Pressable, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { router } from "expo-router";
 
 const Header = () => {
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
+      {/* Logo et nom de l'application */}
       <View style={styles.logoContainer}>
         <Text>Pawport</Text>
       </View>
 
-      <View style={styles.animalContainer}>
-        {/*A automatiser avec le name du user*/}
+      {/* Accès au compte utilisateur */}
+      <Pressable
+        style={styles.userContainer}
+        onPress={() => router.navigate("/account")}
+      >
+        {/* A automatiser avec le name du user */}
         <Text>Tevai</Text>
-      </View>
+      </Pressable>
     </SafeAreaView>
   );
 };
@@ -19,6 +25,7 @@ const Header = () => {
 export default Header;
 
 const styles = StyleSheet.create({
+  // Conteneur principal du Header
   container: {
     backgroundColor: "#ffffff",
     flexDirection: "row",
@@ -29,6 +36,10 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#e2eddb",
   },
+
+  // Conteneur du logo
   logoContainer: {},
+
+  // Conteneur du profil utilisateur
   userContainer: {},
 });
