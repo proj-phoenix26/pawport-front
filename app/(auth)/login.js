@@ -106,7 +106,39 @@ const Login = () => {
   );
 };
 
-export default Login;
+      <TextInput
+        style={styles.input}
+        placeholder="Email"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
+      <TextInput
+        style={styles.input}
+        placeholder="Mot de passe"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+      />
+
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+
+      <Pressable
+        style={styles.button}
+        onPress={handleSignIn}
+        disabled={isSubmitting}
+      >
+        {isSubmitting ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+          <Text style={styles.buttonText}>Se connecter</Text>
+        )}
+      </Pressable>
+    </KeyboardAvoidingView>
+  );
+}
 
 const styles = StyleSheet.create({
   container: {
@@ -114,7 +146,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#F6F7F2",
     backgroundColor: "#F6F7F2",
     alignItems: "center",
-    justifyContent: "center",
   },
   header: {
     display: "flex",
