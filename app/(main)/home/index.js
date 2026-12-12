@@ -383,6 +383,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#E7F0E1",
     borderRadius: 10,
     padding: 10,
+    width: 40,
   },
   titleDisposition: {
     width: "75%",
@@ -401,7 +402,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginBottom: 20,
     padding: 10,
-    width: "200",
+    width: "50%",
   },
   addAnimalText: {
     color: "white",
