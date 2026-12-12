@@ -1,12 +1,231 @@
 import { StatusBar } from "expo-status-bar";
-import { StyleSheet, Text, View } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  View,
+  Platform,
+  FlatList,
+  TouchableOpacity,
+  Image,
+  useWindowDimensions,
+  ScrollView,
+} from "react-native";
+import axios from "axios";
+import { useState, useEffect, useContext } from "react";
+import { SessionContext } from "../../../context/SessionContext";
+import { LinearGradient } from "expo-linear-gradient";
+import { router } from "expo-router";
+import { FontAwesome } from "@react-native-vector-icons/fontawesome";
 
 const HomeIndex = () => {
+  const [data, setData] = useState({});
+  const [isHomeLoading, setIsHomeLoading] = useState(true);
+
+  const { token, isLoading } = useContext(SessionContext);
+
+  const { width } = useWindowDimensions();
+
+  const cardWidth =
+    data.animalsData?.length > 1 ? (width - 60) * 0.82 : width - 60;
+  const cardPadding = data.animalsData?.length > 1 ? 15 : 30;
+
+  const API_URL =
+    Platform.OS === "ios" ? "http://192.168.1.11:3000" : "http://10.0.2.2:3000";
+
+  const fetchData = async () => {
+    try {
+      const response = await axios.get(`${API_URL}/home`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      setData(response.data);
+    } catch (error) {
+      console.log("Erreur route /home :", error);
+      console.log("Message :", error.message);
+      console.log("Réponse :", error.response?.data);
+      console.log("Status :", error.response?.status);
+    } finally {
+      setIsHomeLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isLoading) return;
+
+    if (token) {
+      fetchData();
+    } else {
+      setIsHomeLoading(false);
+    }
+  }, [token, isLoading]);
+
+  const date = new Date();
+
+  const formattedDate = date.toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+  const displayDate = formattedDate
+    .split(" ")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+
+  if (isLoading || isHomeLoading) {
+    return (
+      <View style={styles.loading}>
+        <FontAwesome name="paw" size={40} color="#1B3F32" />
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.container}>
-      <Text>app/home/index.js</Text>
-      <StatusBar style="auto" />
-    </View>
+    <ScrollView>
+      <View style={styles.container}>
+        <Text style={styles.date}>{displayDate}</Text>
+        <Text style={styles.title}>Bonjour, {data.firstName} !</Text>
+        <Text style={styles.description}>
+          Retrouvez les informations essentielles de vos compagnons, au même
+          endroit.
+        </Text>
+        <View style={styles.activeAnimal}>
+          <Text style={styles.active}>
+            <Text>{data.activeAnimalsCount}</Text>{" "}
+            {data.activeAnimalsCount > 1 ? "animaux actifs" : "animal actif"}
+          </Text>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() => router.push("/animal")}
+          >
+            <Text style={styles.animal}>Mes animaux →</Text>
+          </TouchableOpacity>
+        </View>
+
+        <FlatList
+          horizontal={data.animalsData.length > 1}
+          scrollEnabled={data.animalsData.length > 1}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 20 }}
+          data={data.animalsData}
+          keyExtractor={(animal) => animal._id}
+          renderItem={({ item: animal }) => (
+            <View
+              style={[
+                styles.animalAndPicture,
+                !animal.avatarUrl && {
+                  backgroundColor: "#1B3F32",
+                  borderRadius: 25,
+                },
+                { width: cardWidth },
+              ]}
+            >
+              <View style={[styles.animalContainer, { padding: cardPadding }]}>
+                <Text style={styles.compagnon}>MON COMPAGNON</Text>
+                <Text style={styles.animalName}>{animal.name}</Text>
+                <View
+                  style={[
+                    styles.info,
+                    {
+                      flexDirection:
+                        data.animalsData?.length > 1 ? "column" : "row",
+                    },
+                  ]}
+                >
+                  <Text style={styles.text}>{animal.type} •</Text>
+                  <Text style={styles.text}>{animal.breed}</Text>
+                </View>
+                <TouchableOpacity style={styles.passportButton}>
+                  <Text
+                    style={styles.passportText}
+                    onPress={() =>
+                      router.push(`/animal/passport/${animal._id}`)
+                    }
+                  >
+                    Voir le passeport →
+                  </Text>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.picture}>
+                {animal.avatarUrl && (
+                  <>
+                    <Image
+                      source={{ uri: animal.avatarUrl }}
+                      style={styles.animalPicture}
+                    />
+                    <LinearGradient
+                      colors={["#1B3F32", "rgba(27,63,50,0)"]}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 0 }}
+                      style={styles.gradientOverlay}
+                      pointerEvents="none"
+                    />
+                  </>
+                )}
+              </View>
+            </View>
+          )}
+        />
+        <Text style={styles.titleAccess}>Accès Rapide</Text>
+        <TouchableOpacity
+          style={styles.fastAccessCard}
+          onPress={() => router.push("/treatment")}
+        >
+          <FontAwesome
+            name="heart-o"
+            size={20}
+            color="black"
+            style={styles.icons}
+          />
+          <View style={styles.titleDisposition}>
+            <Text style={styles.titleCard}>Carnet de santé</Text>
+            <Text style={styles.titleCardDetails}>
+              {data.healthCount} entrées dans le(s) carnet(s)
+            </Text>
+          </View>
+          <Text>→</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.fastAccessCard}
+          onPress={() => router.push("/veterinary")}
+        >
+          <FontAwesome
+            name="location-arrow"
+            size={20}
+            color="black"
+            style={styles.icons}
+          />
+          <View style={styles.titleDisposition}>
+            <Text style={styles.titleCard}>Vétérinaires</Text>
+            <Text style={styles.titleCardDetails}>Trouvez un vétérinaire</Text>
+          </View>
+          <Text>→</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.fastAccessCard}
+          onPress={() => router.push("/documents")}
+        >
+          <FontAwesome
+            name="folder-open"
+            size={20}
+            color="black"
+            style={styles.icons}
+          />
+          <View style={styles.titleDisposition}>
+            <Text style={styles.titleCard}>Documents</Text>
+            <Text style={styles.titleCardDetails}>
+              {data.documentsCount} fichier(s) ajouté(s)
+            </Text>
+          </View>
+          <Text>→</Text>
+        </TouchableOpacity>
+
+        <StatusBar style="auto" />
+      </View>
+    </ScrollView>
   );
 };
 
@@ -15,8 +234,154 @@ export default HomeIndex;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff",
+    paddingHorizontal: 30,
+    backgroundColor: "#F6F7F2",
+  },
+  date: {
+    marginTop: 50,
+    color: "#728177",
+    fontSize: 14,
+    marginBottom: 10,
+  },
+  title: {
+    color: "#19372D",
+    fontSize: 40,
+    fontWeight: "bold",
+  },
+  description: {
+    color: "#5A6E62",
+    fontSize: 16,
+    marginBottom: 30,
+  },
+  activeAnimal: {
+    flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
+    marginBottom: 30,
+  },
+  active: {
+    color: "#213E34",
+    fontWeight: "bold",
+  },
+  button: {
+    backgroundColor: "#E2EDDA",
+    height: 40,
     justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 10,
+  },
+  animal: {
+    color: "#18372E",
+    fontWeight: "bold",
+    padding: 10,
+  },
+  animalContainer: {
+    width: "60%",
+    backgroundColor: "#1B3F32",
+    borderTopLeftRadius: 25,
+    borderBottomLeftRadius: 25,
+  },
+  compagnon: {
+    backgroundColor: "#E3EFD7",
+    color: "#18372E",
+    borderRadius: 10,
+    width: 120,
+    paddingVertical: 5,
+    fontSize: 10,
+    textAlign: "center",
+    marginBottom: 10,
+  },
+  info: {
+    flexDirection: "row",
+    gap: 3,
+    marginBottom: 20,
+  },
+  animalName: {
+    color: "white",
+    fontSize: 30,
+    fontWeight: "bold",
+    marginBottom: 10,
+  },
+  animalAndPicture: {
+    flexDirection: "row",
+    position: "relative",
+    marginBottom: 20,
+    overflow: "hidden",
+  },
+  text: {
+    color: "#D9E5CE",
+  },
+  picture: {
+    width: "40%",
+    height: "100%",
+    overflow: "hidden",
+
+    marginLeft: -1,
+  },
+  animalPicture: {
+    objectFit: "cover",
+    width: "100%",
+    height: "100%",
+    borderTopRightRadius: 25,
+    borderBottomRightRadius: 25,
+  },
+  passportButton: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 10,
+    paddingVertical: 10,
+  },
+
+  passportText: {
+    color: "#1E3B32",
+    textAlign: "center",
+    fontWeight: "bold",
+    fontSize: 12,
+  },
+  gradientOverlay: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    width: "26%",
+  },
+  titleAccess: {
+    color: "#18372E",
+    fontSize: 20,
+    fontWeight: "bold",
+    marginBottom: 15,
+  },
+
+  fastAccessCard: {
+    backgroundColor: "white",
+    borderRadius: 10,
+    minWidth: 0,
+    padding: 10,
+    marginBottom: 10,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderWidth: 0.5,
+    borderColor: "#E5E5E5",
+  },
+  titleCard: {
+    color: "#19372D",
+    fontWeight: "bold",
+    marginBottom: 5,
+  },
+  icons: {
+    backgroundColor: "#E7F0E1",
+    borderRadius: 10,
+    padding: 10,
+  },
+  titleDisposition: {
+    width: "75%",
+  },
+  loading: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  titleCardDetails: {
+    color: "#5A6E62",
+    fontSize: 12,
   },
 });
