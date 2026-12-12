@@ -138,7 +138,9 @@ const Login = () => {
       </Pressable>
     </KeyboardAvoidingView>
   );
-}
+};
+
+export default Login;
 
 const styles = StyleSheet.create({
   container: {
@@ -216,5 +218,6 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
     alignItems: "center",
+    justifyContent: "center",
   },
 });
