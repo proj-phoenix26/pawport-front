@@ -1,10 +1,12 @@
 import { createContext, useState, useEffect } from "react";
+import { Platform } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 import { buildUrl } from "../helpers/urlHelper";
 
 // URL du backend Pawport
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
+const API_URL =
+  Platform.OS === "ios" ? "http://192.168.1.11:3000" : "http://10.0.2.2:3000";
 
 // Crée le contexte pour partager les informations utilisateur
 export const SessionContext = createContext();
