@@ -12,6 +12,7 @@ import { Feather } from "@react-native-vector-icons/feather";
 import { useState, useContext, useEffect } from "react";
 import { router } from "expo-router";
 import axios from "axios";
+import * as ImagePicker from "expo-image-picker";
 import { SessionContext } from "../../../context/SessionContext";
 
 // URL du backend Pawport
@@ -25,6 +26,13 @@ const EditProfile = () => {
   // Informations personnelles modifiables
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+
+  // Stocke la photo sélectionnée avant son enregistrement
+  const [picture, setPicture] = useState(null);
+
+  // Messages propres à chaque champ
+  const [firstNameError, setFirstNameError] = useState("");
+  const [lastNameError, setLastNameError] = useState("");
 
   // Gestion de la modification du profil
   const [isUpdating, setIsUpdating] = useState(false);
@@ -42,6 +50,9 @@ const EditProfile = () => {
   // Gestion de la modification du mot de passe
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [passwordError, setPasswordError] = useState("");
+  const [currentPasswordError, setCurrentPasswordError] = useState("");
+  const [newPasswordError, setNewPasswordError] = useState("");
+  const [confirmPasswordError, setConfirmPasswordError] = useState("");
 
   // Préremplit les champs avec les informations du profil
   useEffect(() => {
@@ -51,9 +62,11 @@ const EditProfile = () => {
     }
   }, [user]);
 
-  // Vérifie si l'utilisateur a modifié ses informations
+  // Vérifie si l'utilisateur a modifié ses informations ou sa photo
   const hasChanges =
-    firstName !== user?.firstName || lastName !== user?.lastName;
+    firstName !== user?.firstName ||
+    lastName !== user?.lastName ||
+    picture !== null;
 
   // Vérifie si une modification est en cours
   const isBusy = isUpdating || isUpdatingPassword;
@@ -61,31 +74,93 @@ const EditProfile = () => {
   // Désactive le bouton si aucune modification ne peut être enregistrée
   const isSaveDisabled = !hasChanges || !user || isBusy;
 
+  // Ouvre la galerie pour sélectionner une photo de profil
+  const selectPicture = async () => {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+
+      // Ne change pas la photo si l'utilisateur annule
+      if (!result.canceled) {
+        setPicture(result.assets[0]);
+        setErrorMessage("");
+        setSuccessMessage("");
+      }
+    } catch (error) {
+      setErrorMessage("Impossible d'ouvrir la galerie.");
+    }
+  };
+
   // Enregistre les modifications du profil
   const handleUpdateProfile = async () => {
     setErrorMessage("");
     setSuccessMessage("");
 
-    // Vérifie que les champs sont renseignés
-    if (!firstName.trim() || !lastName.trim()) {
-      setErrorMessage("Veuillez renseigner tous les champs.");
+    // Réinitialise les erreurs des champs
+    setFirstNameError("");
+    setLastNameError("");
+
+    // Reprend les règles de longueur de la route d'inscription
+    let isValid = true;
+
+    if (!firstName.trim()) {
+      setFirstNameError("Le prénom doit être renseigné.");
+      isValid = false;
+    } else if (firstName.trim().length > 20) {
+      setFirstNameError("Le prénom doit contenir entre 1 et 20 caractères.");
+      isValid = false;
+    }
+
+    if (!lastName.trim()) {
+      setLastNameError("Le nom doit être renseigné.");
+      isValid = false;
+    } else if (lastName.trim().length > 30) {
+      setLastNameError("Le nom doit contenir entre 1 et 30 caractères.");
+      isValid = false;
+    }
+
+    // Arrête la fonction si au moins un champ est invalide
+    if (!isValid) {
       return;
     }
 
     try {
       setIsUpdating(true);
 
-      // Envoie uniquement le prénom et le nom vers le backend
+      // FormData permet d'envoyer du texte et un fichier dans la même requête
+      const formData = new FormData();
+
+      formData.append("firstName", firstName.trim());
+      formData.append("lastName", lastName.trim());
+
+      // Ajoute le fichier seulement si une nouvelle photo a été choisie
+      if (picture) {
+        // Récupère l'extension du fichier sélectionné
+        const tab = picture.uri.split(".");
+        const extension = tab[tab.length - 1].toLowerCase();
+
+        formData.append("picture", {
+          uri: picture.uri,
+          name: picture.fileName || `profile.${extension}`,
+          type:
+            picture.mimeType ||
+            (extension === "jpg" ? "image/jpeg" : `image/${extension}`),
+        });
+      }
+
+      // Envoie les informations sans modifier l'adresse e-mail
       // La modification de l'adresse e-mail est prévue en V2
-      await axios.put(
+      const response = await axios.put(
         `${API_URL}/user/update/${userId}`,
-        {
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
-        },
+        formData,
         {
           headers: {
             Authorization: `Bearer ${token}`,
+            "Content-Type": "multipart/form-data",
           },
         },
       );
@@ -93,9 +168,13 @@ const EditProfile = () => {
       // Actualise le profil dans le contexte utilisateur
       await fetchUser();
 
-      setSuccessMessage("Informations enregistrées !");
+      // Réinitialise la photo sélectionnée après son enregistrement
+      setPicture(null);
+
+      // Affiche le message de succès retourné par le backend
+      setSuccessMessage(response.data.message || "Informations enregistrées !");
     } catch (error) {
-      // Ne transmet pas les erreurs techniques du serveur à l’utilisateur
+      // Ne transmet pas les erreurs techniques du serveur à l'utilisateur
       setErrorMessage("Impossible de modifier votre profil.");
     } finally {
       setIsUpdating(false);
@@ -104,17 +183,35 @@ const EditProfile = () => {
 
   // Enregistre le nouveau mot de passe
   const handleUpdatePassword = async () => {
+    // Réinitialise les messages d'erreur
     setPasswordError("");
+    setCurrentPasswordError("");
+    setNewPasswordError("");
+    setConfirmPasswordError("");
 
-    // Vérifie que tous les champs sont renseignés
-    if (!currentPassword || !newPassword || !confirmPassword) {
-      setPasswordError("Veuillez renseigner tous les champs.");
-      return;
+    // Vérifie les champs avant d'envoyer la requête
+    let isValid = true;
+
+    if (!currentPassword) {
+      setCurrentPasswordError("Le mot de passe doit être renseigné.");
+      isValid = false;
     }
 
-    // Vérifie que les nouveaux mots de passe correspondent
-    if (newPassword !== confirmPassword) {
-      setPasswordError("Les mots de passe ne correspondent pas.");
+    if (!newPassword) {
+      setNewPasswordError("Le mot de passe doit être renseigné.");
+      isValid = false;
+    }
+
+    if (!confirmPassword) {
+      setConfirmPasswordError("Veuillez confirmer le nouveau mot de passe.");
+      isValid = false;
+    } else if (newPassword !== confirmPassword) {
+      setConfirmPasswordError("Les mots de passe ne correspondent pas.");
+      isValid = false;
+    }
+
+    // Arrête la fonction si au moins un champ est invalide
+    if (!isValid) {
       return;
     }
 
@@ -149,13 +246,18 @@ const EditProfile = () => {
       // Le backend invalide le token : supprime la session locale
       await signOut();
     } catch (error) {
-      // Réutilise les messages de validation connus du backend
-      if (error.response?.status === 400 || error.response?.status === 403) {
-        setPasswordError(
-          error.response.data?.message || "Impossible de terminer l’opération.",
+      // Le middleware valide le nouveau mot de passe (400)
+      // La route renvoie 403 si le mot de passe actuel est incorrect
+      if (error.response?.status === 400) {
+        setNewPasswordError(
+          error.response.data.message || "Nouveau mot de passe invalide.",
+        );
+      } else if (error.response?.status === 403) {
+        setCurrentPasswordError(
+          error.response.data.message ||
+            "Impossible de vérifier le mot de passe actuel.",
         );
       } else {
-        // Message général en cas d’erreur serveur, réseau ou déconnexion
         setPasswordError(
           "Impossible de terminer l’opération. Veuillez réessayer ou vous reconnecter.",
         );
@@ -165,6 +267,9 @@ const EditProfile = () => {
       setIsUpdatingPassword(false);
     }
   };
+
+  // Affiche la photo sélectionnée en priorité, sinon la photo enregistrée
+  const avatarUri = picture ? picture.uri : user?.avatar;
 
   return (
     <View style={styles.container}>
@@ -186,14 +291,26 @@ const EditProfile = () => {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Photo de profil actuelle */}
+        {/* Photo de profil actuelle ou nouvelle photo sélectionnée */}
         <View style={styles.avatarContainer}>
-          {user?.avatar ? (
-            <Image source={{ uri: user.avatar }} style={styles.avatar} />
+          {avatarUri ? (
+            <Image source={{ uri: avatarUri }} style={styles.avatar} />
           ) : (
             <View style={styles.avatarPlaceholder}>
               <Feather name="user" size={44} color="#193e32" />
             </View>
+          )}
+
+          {/* Sélectionne une nouvelle photo sans l'envoyer immédiatement */}
+          <Pressable onPress={selectPicture} disabled={isBusy}>
+            <Text style={styles.photoButtonText}>Modifier ma photo</Text>
+          </Pressable>
+
+          {/* Permet d'annuler la sélection avant l'enregistrement */}
+          {picture && (
+            <Pressable onPress={() => setPicture(null)} disabled={isBusy}>
+              <Text style={styles.description}>Annuler la sélection</Text>
+            </Pressable>
           )}
         </View>
 
@@ -206,20 +323,36 @@ const EditProfile = () => {
           <TextInput
             style={styles.input}
             value={firstName}
-            onChangeText={setFirstName}
+            onChangeText={(text) => {
+              setFirstName(text);
+              setFirstNameError("");
+            }}
             autoCapitalize="words"
             editable={!isBusy}
           />
+
+          {/* Affiche l'erreur liée au prénom */}
+          {firstNameError !== "" && (
+            <Text style={styles.errorText}>{firstNameError}</Text>
+          )}
 
           {/* Modification du nom */}
           <Text style={styles.label}>Nom</Text>
           <TextInput
             style={styles.input}
             value={lastName}
-            onChangeText={setLastName}
+            onChangeText={(text) => {
+              setLastName(text);
+              setLastNameError("");
+            }}
             autoCapitalize="words"
             editable={!isBusy}
           />
+
+          {/* Affiche l'erreur liée au nom */}
+          {lastNameError !== "" && (
+            <Text style={styles.errorText}>{lastNameError}</Text>
+          )}
 
           {/* Adresse e-mail consultable uniquement */}
           {/* Sa modification est prévue en V2 pour des raisons de sécurité */}
@@ -291,24 +424,40 @@ const EditProfile = () => {
               <TextInput
                 style={styles.input}
                 value={currentPassword}
-                onChangeText={setCurrentPassword}
+                onChangeText={(text) => {
+                  setCurrentPassword(text);
+                  setCurrentPasswordError("");
+                }}
                 secureTextEntry={true}
                 autoCapitalize="none"
                 autoCorrect={false}
                 editable={!isBusy}
               />
 
+              {/* Affiche l'erreur liée au mot de passe actuel */}
+              {currentPasswordError !== "" && (
+                <Text style={styles.errorText}>{currentPasswordError}</Text>
+              )}
+
               {/* Saisie du nouveau mot de passe */}
               <Text style={styles.label}>Nouveau mot de passe</Text>
               <TextInput
                 style={styles.input}
                 value={newPassword}
-                onChangeText={setNewPassword}
+                onChangeText={(text) => {
+                  setNewPassword(text);
+                  setNewPasswordError("");
+                }}
                 secureTextEntry={true}
                 autoCapitalize="none"
                 autoCorrect={false}
                 editable={!isBusy}
               />
+
+              {/* Affiche l'erreur liée au nouveau mot de passe */}
+              {newPasswordError !== "" && (
+                <Text style={styles.errorText}>{newPasswordError}</Text>
+              )}
 
               {/* Confirmation du nouveau mot de passe */}
               <Text style={styles.label}>
@@ -317,12 +466,20 @@ const EditProfile = () => {
               <TextInput
                 style={styles.input}
                 value={confirmPassword}
-                onChangeText={setConfirmPassword}
+                onChangeText={(text) => {
+                  setConfirmPassword(text);
+                  setConfirmPasswordError("");
+                }}
                 secureTextEntry={true}
                 autoCapitalize="none"
                 autoCorrect={false}
                 editable={!isBusy}
               />
+
+              {/* Affiche l'erreur liée à la confirmation */}
+              {confirmPasswordError !== "" && (
+                <Text style={styles.errorText}>{confirmPasswordError}</Text>
+              )}
 
               {/* Informe l'utilisateur avant la modification */}
               <Text style={styles.description}>
@@ -330,7 +487,7 @@ const EditProfile = () => {
                 passe.
               </Text>
 
-              {/* Affiche les erreurs du formulaire de sécurité */}
+              {/* Affiche les erreurs générales du formulaire de sécurité */}
               {passwordError !== "" && (
                 <Text style={styles.errorText}>{passwordError}</Text>
               )}
@@ -396,6 +553,13 @@ const styles = StyleSheet.create({
   avatarContainer: {
     alignItems: "center",
     paddingVertical: 12,
+    gap: 12,
+  },
+
+  photoButtonText: {
+    color: "#193e32",
+    fontSize: 14,
+    fontWeight: "600",
   },
 
   avatar: {

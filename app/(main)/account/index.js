@@ -5,6 +5,7 @@ import {
   ScrollView,
   Pressable,
   ActivityIndicator,
+  Alert,
   StyleSheet,
 } from "react-native";
 import { Feather } from "@react-native-vector-icons/feather";
@@ -19,7 +20,7 @@ const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 const Account = () => {
   // Récupère les informations de la session et du profil utilisateur
-  const { token, userId, user, isLoadingUser, userError } =
+  const { token, userId, user, isLoadingUser, userError, signOut } =
     useContext(SessionContext);
 
   // Permet de naviguer dans l'application
@@ -36,6 +37,34 @@ const Account = () => {
 
   // Gère les erreurs liées aux animaux
   const [animalsError, setAnimalsError] = useState("");
+
+  // Empêche de relancer une action de compte pendant son exécution
+  const [isAccountActionRunning, setIsAccountActionRunning] = useState(false);
+
+  // Déconnecte l'utilisateur du backend et supprime la session locale
+  const handleLogout = async () => {
+    try {
+      setIsAccountActionRunning(true);
+
+      // Invalide le token dans la base de données
+      await axios.post(
+        `${API_URL}/user/logout`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      // Supprime la session locale depuis le contexte
+      await signOut();
+    } catch (error) {
+      Alert.alert("Déconnexion", "Impossible de terminer la déconnexion.");
+    } finally {
+      setIsAccountActionRunning(false);
+    }
+  };
 
   // Récupération des animaux de l'utilisateur
   useEffect(() => {
@@ -299,8 +328,12 @@ const Account = () => {
             </Pressable>
           </View>
 
-          {/* Déconnexion : à intégrer ultérieurement */}
-          <Pressable style={styles.logoutButton} disabled={true}>
+          {/* Déconnexion du compte */}
+          <Pressable
+            style={styles.logoutButton}
+            onPress={handleLogout}
+            disabled={isAccountActionRunning}
+          >
             <Feather name="log-out" size={20} color="#193e32" />
 
             <Text style={styles.logoutText}>Se déconnecter</Text>
