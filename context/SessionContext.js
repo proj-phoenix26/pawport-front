@@ -5,9 +5,11 @@ import axios from "axios";
 // URL du backend Pawport
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
+// Crée le contexte pour partager les informations utilisateur
 export const SessionContext = createContext();
 
 export const SessionContextProvider = ({ children }) => {
+  // Informations de connexion de l'utilisateur
   const [token, setToken] = useState(null);
   const [userId, setUserId] = useState(null);
 
@@ -48,9 +50,13 @@ export const SessionContextProvider = ({ children }) => {
     restoreSession();
   }, []);
 
+  // Enregistre la session lors de la connexion
   const signIn = async (token, userId) => {
+    // Vérifie que les informations nécessaires sont présentes
     if (!token || !userId) {
-      throw new Error("Both token and userId must be provided to sign in");
+      throw new Error(
+        "Le token et l'identifiant utilisateur sont nécessaires.",
+      );
     }
 
     try {
@@ -62,11 +68,14 @@ export const SessionContextProvider = ({ children }) => {
       setToken(token);
       setUserId(userId);
     } catch (error) {
-      console.error("Failed to save session", error);
+      console.error("Erreur enregistrement de la session :", error.message);
+
+      // Transmet l'erreur au composant qui appelle signIn
       throw error;
     }
   };
 
+  // Supprime la session lors de la déconnexion
   const signOut = async () => {
     try {
       // Supprime les informations de session dans AsyncStorage
@@ -78,7 +87,9 @@ export const SessionContextProvider = ({ children }) => {
       setUserId(null);
       setUser(null);
     } catch (error) {
-      console.error("Failed to clear session", error);
+      console.error("Erreur suppression de la session :", error.message);
+
+      // Transmet l'erreur au composant qui appelle signOut
       throw error;
     }
   };
@@ -89,11 +100,13 @@ export const SessionContextProvider = ({ children }) => {
       setIsLoadingUser(true);
       setUserError("");
 
+      // Ne récupère pas le profil si l'utilisateur n'est pas connecté
       if (!token || !userId) {
         setUser(null);
         return;
       }
 
+      // Récupère le profil depuis le backend
       const response = await axios.get(`${API_URL}/user/${userId}`, {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -101,13 +114,10 @@ export const SessionContextProvider = ({ children }) => {
         timeout: 10000,
       });
 
+      // Enregistre les informations du profil dans le contexte
       setUser(response.data);
     } catch (error) {
-      console.log(
-        "Erreur consultation du profil :",
-        error.response?.status,
-        error.response?.data || error.message,
-      );
+      console.log("Erreur consultation du profil :", error.message);
 
       setUserError("Impossible de récupérer votre profil.");
     } finally {
@@ -120,6 +130,7 @@ export const SessionContextProvider = ({ children }) => {
     fetchUser();
   }, [token, userId]);
 
+  // Partage les informations et les fonctions avec les composants enfants
   return (
     <SessionContext.Provider
       value={{

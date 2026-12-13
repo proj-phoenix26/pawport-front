@@ -60,11 +60,7 @@ const Account = () => {
         setAnimals(response.data.animalsData);
         setActiveAnimal(response.data.activeAnimal);
       } catch (error) {
-        console.log(
-          "Erreur récupération des animaux :",
-          error.response?.status,
-          error.response?.data || error.message,
-        );
+        console.log("Erreur récupération des animaux :", error.message);
 
         setAnimalsError("Impossible de récupérer vos animaux.");
       } finally {
@@ -103,6 +99,10 @@ const Account = () => {
     return "paw";
   };
 
+  // Affiche les informations uniquement après un chargement sans erreur
+  const showProfile = !isLoadingUser && !userError && user;
+  const showAnimals = !isLoadingAnimals && !animalsError;
+
   return (
     <ScrollView
       style={styles.container}
@@ -136,7 +136,7 @@ const Account = () => {
       )}
 
       {/* Affichage du profil après récupération des données */}
-      {!isLoadingUser && !userError && user && (
+      {showProfile && (
         <>
           {/* Carte principale du profil */}
           <View style={styles.profileCard}>
@@ -179,8 +179,11 @@ const Account = () => {
               <Text style={styles.value}>{user.email}</Text>
             </View>
 
-            {/* Fonctionnalité prévue dans un prochain ticket */}
-            <Pressable style={styles.editButton} disabled={true}>
+            {/* Accède au formulaire de modification du profil */}
+            <Pressable
+              style={styles.editButton}
+              onPress={() => router.push("/account/edit")}
+            >
               <Feather name="edit-2" size={18} color="#ffffff" />
 
               <Text style={styles.editButtonText}>Modifier mon profil</Text>
@@ -191,11 +194,18 @@ const Account = () => {
           <Text style={styles.sectionTitle}>Mes animaux</Text>
 
           <View style={styles.card}>
-            {isLoadingAnimals ? (
+            {/* Affichage pendant le chargement des animaux */}
+            {isLoadingAnimals && (
               <ActivityIndicator size="small" color="#193e32" />
-            ) : animalsError ? (
+            )}
+
+            {/* Affichage en cas d'erreur */}
+            {!isLoadingAnimals && animalsError !== "" && (
               <Text style={styles.errorText}>{animalsError}</Text>
-            ) : (
+            )}
+
+            {/* Affichage des données après un chargement réussi */}
+            {showAnimals && (
               <>
                 {/* Nombre d'animaux enregistrés */}
                 <View style={styles.animalRow}>
@@ -218,44 +228,45 @@ const Account = () => {
 
                 <View style={styles.separator} />
 
-                {/* Affichage dynamique des animaux */}
-                {animals.length === 0 ? (
+                {/* Message si aucun animal n'est enregistré */}
+                {animals.length === 0 && (
                   <Text style={styles.description}>
                     Aucun animal enregistré.
                   </Text>
-                ) : (
-                  animals.map((animal, index) => {
-                    return (
-                      <View key={index} style={styles.animalRow}>
-                        {/* Photo ou icône dynamique selon l'espèce */}
-                        {animal.avatar ? (
-                          <Image
-                            source={{ uri: animal.avatar }}
-                            style={styles.animalAvatar}
-                          />
-                        ) : (
-                          <View style={styles.animalAvatarPlaceholder}>
-                            <MaterialDesignIcons
-                              name={getAnimalIcon(animal.type)}
-                              size={24}
-                              color="#193e32"
-                            />
-                          </View>
-                        )}
-
-                        {/* Informations de l'animal */}
-                        <View style={styles.animalInformation}>
-                          <Text style={styles.animalName}>{animal.name}</Text>
-
-                          <Text style={styles.label}>
-                            {animal.type}
-                            {animal.breed ? ` · ${animal.breed}` : ""}
-                          </Text>
-                        </View>
-                      </View>
-                    );
-                  })
                 )}
+
+                {/* Parcourt le tableau pour afficher chaque animal */}
+                {animals.map((animal, index) => {
+                  return (
+                    <View key={index} style={styles.animalRow}>
+                      {/* Photo ou icône dynamique selon l'espèce */}
+                      {animal.avatar ? (
+                        <Image
+                          source={{ uri: animal.avatar }}
+                          style={styles.animalAvatar}
+                        />
+                      ) : (
+                        <View style={styles.animalAvatarPlaceholder}>
+                          <MaterialDesignIcons
+                            name={getAnimalIcon(animal.type)}
+                            size={24}
+                            color="#193e32"
+                          />
+                        </View>
+                      )}
+
+                      {/* Informations de l'animal */}
+                      <View style={styles.animalInformation}>
+                        <Text style={styles.animalName}>{animal.name}</Text>
+
+                        <Text style={styles.label}>
+                          {animal.type}
+                          {animal.breed ? ` · ${animal.breed}` : ""}
+                        </Text>
+                      </View>
+                    </View>
+                  );
+                })}
               </>
             )}
 
@@ -276,19 +287,6 @@ const Account = () => {
           <Text style={styles.sectionTitle}>Paramètres du compte</Text>
 
           <View style={styles.card}>
-            {/* Modification du mot de passe : prochain ticket */}
-            <Pressable style={styles.settingItem} disabled={true}>
-              <View style={styles.iconContainer}>
-                <Feather name="lock" size={20} color="#193e32" />
-              </View>
-
-              <Text style={styles.settingText}>Modifier mon mot de passe</Text>
-
-              <Feather name="chevron-right" size={20} color="#53665a" />
-            </Pressable>
-
-            <View style={styles.separator} />
-
             {/* Préférences de notifications : prochain ticket */}
             <Pressable style={styles.settingItem} disabled={true}>
               <View style={styles.iconContainer}>

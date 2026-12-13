@@ -24,14 +24,14 @@ const RootNavigator = () => {
     <Stack screenOptions={{ headerShown: false }}>
       {/* Écrans d'authentification accessibles uniquement
           lorsque l'utilisateur n'est pas connecté */}
-      <Stack.Protected guard={!isAuthenticated} redirectTo="/(main)/home">
-        <Stack.Screen name="(auth)"></Stack.Screen>
+      <Stack.Protected guard={!isAuthenticated}>
+        <Stack.Screen name="(auth)" />
       </Stack.Protected>
 
       {/* Écrans principaux accessibles uniquement
           lorsque l'utilisateur est connecté */}
-      <Stack.Protected guard={isAuthenticated} redirectTo="/(auth)">
-        <Stack.Screen name="(main)"></Stack.Screen>
+      <Stack.Protected guard={isAuthenticated}>
+        <Stack.Screen name="(main)" />
       </Stack.Protected>
     </Stack>
   );
