@@ -18,14 +18,12 @@ import { SessionContext } from "../../../context/SessionContext";
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 const Account = () => {
-  // Récupère les informations de la session utilisateur
-  const { token, userId } = useContext(SessionContext);
+  // Récupère les informations de la session et du profil utilisateur
+  const { token, userId, user, isLoadingUser, userError } =
+    useContext(SessionContext);
 
   // Permet de naviguer dans l'application
   const router = useRouter();
-
-  // Stocke les informations du profil utilisateur
-  const [user, setUser] = useState(null);
 
   // Stocke les animaux actifs de l'utilisateur
   const [animals, setAnimals] = useState([]);
@@ -38,53 +36,6 @@ const Account = () => {
 
   // Gère les erreurs liées aux animaux
   const [animalsError, setAnimalsError] = useState("");
-
-  // Gère le chargement des données
-  const [isLoading, setIsLoading] = useState(true);
-
-  // Gère les erreurs retournées par le backend
-  const [error, setError] = useState("");
-
-  // Récupération du profil utilisateur
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        setIsLoading(true);
-        setError("");
-
-        // Vérifie que les informations de session sont disponibles
-        if (!token || !userId) {
-          setError("Aucune session utilisateur disponible.");
-          return;
-        }
-
-        // Requête vers la route de consultation du profil
-        const response = await axios.get(`${API_URL}/user/${userId}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          timeout: 10000,
-        });
-
-        // Enregistre les données retournées par le backend
-        setUser(response.data);
-      } catch (error) {
-        // Affiche l'erreur réelle dans le terminal
-        console.log(
-          "Erreur consultation du profil :",
-          error.response?.status,
-          error.response?.data || error.message,
-        );
-
-        // Message destiné à l'utilisateur
-        setError("Impossible de récupérer votre profil.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchUser();
-  }, [token, userId]);
 
   // Récupération des animaux de l'utilisateur
   useEffect(() => {
@@ -168,7 +119,7 @@ const Account = () => {
       </View>
 
       {/* Affichage pendant le chargement */}
-      {isLoading && (
+      {isLoadingUser && (
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#193e32" />
           <Text style={styles.description}>Chargement du profil...</Text>
@@ -176,16 +127,16 @@ const Account = () => {
       )}
 
       {/* Affichage en cas d'erreur */}
-      {!isLoading && error !== "" && (
+      {!isLoadingUser && userError !== "" && (
         <View style={styles.errorContainer}>
           <Feather name="alert-circle" size={28} color="#b42318" />
 
-          <Text style={styles.errorText}>{error}</Text>
+          <Text style={styles.errorText}>{userError}</Text>
         </View>
       )}
 
       {/* Affichage du profil après récupération des données */}
-      {!isLoading && !error && user && (
+      {!isLoadingUser && !userError && user && (
         <>
           {/* Carte principale du profil */}
           <View style={styles.profileCard}>
@@ -355,11 +306,6 @@ const Account = () => {
             <Feather name="log-out" size={20} color="#193e32" />
 
             <Text style={styles.logoutText}>Se déconnecter</Text>
-          </Pressable>
-
-          {/* Suppression du compte : prochain ticket */}
-          <Pressable style={styles.deleteButton} disabled={true}>
-            <Text style={styles.deleteText}>Supprimer mon compte</Text>
           </Pressable>
         </>
       )}
@@ -534,18 +480,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "600",
     color: "#193e32",
-  },
-
-  // Bouton de suppression du compte
-  deleteButton: {
-    alignItems: "center",
-    padding: 12,
-  },
-
-  deleteText: {
-    fontSize: 14,
-    color: "#b42318",
-    textDecorationLine: "underline",
   },
 
   // Affichage pendant le chargement

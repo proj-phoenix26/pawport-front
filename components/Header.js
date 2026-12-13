@@ -1,8 +1,13 @@
 import { View, Text, Pressable, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
+import { useContext } from "react";
+import { SessionContext } from "../context/SessionContext";
 
 const Header = () => {
+  // Récupère les informations du profil utilisateur
+  const { user } = useContext(SessionContext);
+
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       {/* Logo et nom de l'application */}
@@ -15,8 +20,8 @@ const Header = () => {
         style={styles.userContainer}
         onPress={() => router.navigate("/account")}
       >
-        {/* A automatiser avec le name du user */}
-        <Text>Tevai</Text>
+        {/* Affiche dynamiquement le prénom de l'utilisateur */}
+        <Text>{user?.firstName || "Mon compte"}</Text>
       </Pressable>
     </SafeAreaView>
   );
