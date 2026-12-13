@@ -66,6 +66,49 @@ const Account = () => {
     }
   };
 
+  // Supprime définitivement le compte utilisateur
+  const handleDeleteAccount = async () => {
+    try {
+      setIsAccountActionRunning(true);
+
+      // Demande la suppression du compte et de ses données au backend
+      await axios.delete(`${API_URL}/user/delete/${userId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      // Supprime la session locale après la suppression du compte
+      await signOut();
+    } catch (error) {
+      Alert.alert(
+        "Suppression du compte",
+        "Impossible de terminer la suppression du compte.",
+      );
+    } finally {
+      setIsAccountActionRunning(false);
+    }
+  };
+
+  // Demande une confirmation avant de supprimer le compte
+  const confirmDeleteAccount = () => {
+    Alert.alert(
+      "Supprimer mon compte",
+      "Cette action est irréversible. Votre compte, vos animaux et les données associées seront définitivement supprimés.",
+      [
+        {
+          text: "Annuler",
+          style: "cancel",
+        },
+        {
+          text: "Supprimer",
+          style: "destructive",
+          onPress: handleDeleteAccount,
+        },
+      ],
+    );
+  };
+
   // Récupération des animaux de l'utilisateur
   useEffect(() => {
     const fetchAnimals = async () => {
@@ -338,6 +381,19 @@ const Account = () => {
 
             <Text style={styles.logoutText}>Se déconnecter</Text>
           </Pressable>
+
+          {/* Suppression définitive du compte */}
+          {/* À tester après correction de la route backend */}
+          <Pressable
+            style={styles.deleteButton}
+            onPress={confirmDeleteAccount}
+            // À réactiver après correction du backend
+            disabled={true}
+          >
+            <Feather name="trash-2" size={20} color="#b42318" />
+
+            <Text style={styles.deleteButtonText}>Supprimer mon compte</Text>
+          </Pressable>
         </>
       )}
     </ScrollView>
@@ -511,6 +567,24 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "600",
     color: "#193e32",
+  },
+
+  // Bouton de suppression du compte
+  deleteButton: {
+    backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: "#b42318",
+    borderRadius: 12,
+    padding: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+
+  deleteButtonText: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#b42318",
   },
 
   // Affichage pendant le chargement
