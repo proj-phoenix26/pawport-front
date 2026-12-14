@@ -15,8 +15,8 @@ import axios from "axios";
 const API_URL = getApiBaseUrl();
 
 export default function AddVetScreen() {
-  const { veterinary } = useLocalSearchParams();
-
+  // Récupération du vétérinaire et de l'éventuel animal sélectionné
+  const { veterinary, animalId } = useLocalSearchParams();
   const { token, isRestoringSession } = useContext(SessionContext);
 
   const [animals, setAnimals] = useState([]);
@@ -40,9 +40,27 @@ export default function AddVetScreen() {
         },
       });
 
-      setAnimals(
-        response.data.animalsData.filter((animal) => !animal.veterinaryRef),
-      );
+      // Si l'utilisateur vient du passeport, affiche uniquement son animal
+      if (animalId) {
+        const filteredAnimals = response.data.animalsData.filter(
+          (animal) => animal._id === animalId,
+        );
+
+        setAnimals(filteredAnimals);
+
+        // Sélection automatique si l'animal est actif et disponible
+        if (filteredAnimals.length > 0) {
+          setSelectedAnimal(filteredAnimals[0]._id);
+        } else {
+          setSelectedAnimal(null);
+        }
+      } else {
+        // Depuis la carte classique, affiche uniquement les animaux sans vétérinaire
+        setAnimals(
+          response.data.animalsData.filter((animal) => !animal.veterinaryRef),
+        );
+        setSelectedAnimal(null);
+      }
     } catch (error) {
       console.error(
         "Erreur route /animals :",
@@ -55,7 +73,16 @@ export default function AddVetScreen() {
     if (!isRestoringSession && token) {
       fetchAnimals();
     }
-  }, [isRestoringSession, token]);
+  }, [isRestoringSession, token, animalId]);
+
+  // Harmonise la casse des noms et prénoms avant l'envoi au backend
+  const formatName = (value) => {
+    const name = value.trim().toLowerCase();
+
+    if (!name) return null;
+
+    return name.charAt(0).toUpperCase() + name.slice(1);
+  };
 
   const handleAddVet = async () => {
     if (!selectedAnimal) return;
@@ -68,8 +95,8 @@ export default function AddVetScreen() {
         {
           animalRef: selectedAnimal,
           officeName: vet.name,
-          firstName,
-          lastName,
+          firstName: formatName(firstName),
+          lastName: formatName(lastName),
           address: vet.address,
           email: vet.email,
           phoneNumber: vet.phone,
@@ -81,7 +108,7 @@ export default function AddVetScreen() {
         },
       );
 
-      console.log("Vétérinaire ajouté :", response.data);
+      console.log("Vétérinaire associé :", response.data);
       router.replace(`/animal/passport/${selectedAnimal}`);
     } catch (error) {
       console.error(
@@ -98,7 +125,7 @@ export default function AddVetScreen() {
       <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
         <Text style={styles.backButtonText}>← Retour à la carte</Text>
       </TouchableOpacity>
-      <Text style={styles.title}>Ajouter un vétérinaire</Text>
+      <Text style={styles.title}>Associer un vétérinaire</Text>
       <View style={styles.vetCard}>
         <View style={styles.vetHeader}>
           <Text style={styles.vetName}>{vet.name}</Text>
@@ -132,8 +159,9 @@ export default function AddVetScreen() {
       <View style={styles.vetCard}>
         {animals.length === 0 ? (
           <Text style={styles.emptyText}>
-            Tous vos compagnons ont déjà un vétérinaire associé. Vous pouvez
-            modifier ces informations depuis leur passeport.
+            Aucun compagnon disponible pour une nouvelle association. Pour
+            modifier un vétérinaire référent, rendez-vous dans le passeport de
+            votre compagnon.
           </Text>
         ) : (
           animals.map((animal) => (
@@ -178,31 +206,40 @@ export default function AddVetScreen() {
           ))
         )}
 
-        <Text style={styles.sectionTitle}>Informations du vétérinaire</Text>
+        {animals.length > 0 && (
+          <>
+            <Text style={styles.sectionTitle}>Informations du vétérinaire</Text>
 
-        <TextInput
-          style={styles.input}
-          placeholder="Prénom du vétérinaire"
-          value={firstName}
-          onChangeText={setFirstName}
-        />
+            <TextInput
+              style={styles.input}
+              placeholder="Prénom du vétérinaire"
+              value={firstName}
+              onChangeText={setFirstName}
+            />
 
-        <TextInput
-          style={styles.input}
-          placeholder="Nom du vétérinaire"
-          value={lastName}
-          onChangeText={setLastName}
-        />
+            <TextInput
+              style={styles.input}
+              placeholder="Nom du vétérinaire"
+              value={lastName}
+              onChangeText={setLastName}
+            />
 
-        <TouchableOpacity
-          style={[styles.addButton, !selectedAnimal && styles.disabledButton]}
-          disabled={!selectedAnimal || isLoading}
-          onPress={handleAddVet}
-        >
-          <Text style={styles.addButtonText}>
-            {isLoading ? "Ajout en cours..." : "Ajouter le vétérinaire"}
-          </Text>
-        </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.addButton,
+                !selectedAnimal && styles.disabledButton,
+              ]}
+              disabled={!selectedAnimal || isLoading}
+              onPress={handleAddVet}
+            >
+              <Text style={styles.addButtonText}>
+                {isLoading
+                  ? "Association en cours..."
+                  : "Associer le vétérinaire"}
+              </Text>
+            </TouchableOpacity>
+          </>
+        )}
       </View>
     </ScrollView>
   );
@@ -219,17 +256,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#1B3F32",
     marginBottom: 20,
-  },
-  vetCard: {
-    backgroundColor: "#E8F0EA",
-    padding: 18,
-    borderRadius: 18,
-    marginBottom: 25,
-  },
-  vetName: {
-    fontSize: 17,
-    fontWeight: "700",
-    color: "#1B3F32",
   },
   vetAddress: {
     fontSize: 13,
@@ -295,20 +321,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#E8EEE9",
   },
-
   vetHeader: {
     borderLeftWidth: 4,
     borderLeftColor: "#1B3F32",
     paddingLeft: 12,
     marginBottom: 20,
   },
-
   vetName: {
     fontSize: 18,
     fontWeight: "700",
     color: "#1B3F32",
   },
-
   vetSubtitle: {
     fontSize: 10,
     fontWeight: "700",
@@ -316,25 +339,21 @@ const styles = StyleSheet.create({
     color: "#91A398",
     marginTop: 5,
   },
-
   vetDetails: {
     backgroundColor: "#F6F8F6",
     borderRadius: 14,
     padding: 14,
     gap: 14,
   },
-
   detailRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
   },
-
   detailIcon: {
     fontSize: 16,
     width: 22,
   },
-
   detail: {
     flex: 1,
     fontSize: 13,
@@ -349,7 +368,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: "#E8F0EA",
   },
-
   backButtonText: {
     color: "#1B3F32",
     fontSize: 14,

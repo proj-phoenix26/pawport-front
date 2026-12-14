@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import * as Location from "expo-location";
 import MapView, { Marker, Circle } from "react-native-maps";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 
 const API_KEY = "4578af32ced746e7b22ab54d6bfe56af"; // <-- ta clé ici
 const RADIUS = 5000; // en mètres
@@ -45,6 +45,9 @@ async function fetchVets({ latitude, longitude }) {
 
 export default function HomeScreen() {
   const router = useRouter();
+  // Récupération de l'identifiant si l'utilisateur vient du passeport
+  const { animalId } = useLocalSearchParams();
+
   // STATES
   const [coords, setCoords] = useState(null);
   const [vets, setVets] = useState([]);
@@ -154,6 +157,7 @@ export default function HomeScreen() {
       pathname: "/vet/add",
       params: {
         veterinary: JSON.stringify(vet),
+        animalId: animalId,
       },
     });
   };
