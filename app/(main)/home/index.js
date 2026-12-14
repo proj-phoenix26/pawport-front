@@ -16,12 +16,13 @@ import { SessionContext } from "../../../context/SessionContext";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { FontAwesome } from "@react-native-vector-icons/fontawesome";
+import { Feather } from "@react-native-vector-icons/feather";
 
 const HomeIndex = () => {
   const [data, setData] = useState({});
   const [isHomeLoading, setIsHomeLoading] = useState(true);
 
-  const { token, isRestoringSession } = useContext(SessionContext);
+  const { token, isRestoringSession, user } = useContext(SessionContext);
 
   const { width } = useWindowDimensions();
 
@@ -87,7 +88,7 @@ const HomeIndex = () => {
     <ScrollView>
       <View style={styles.container}>
         <Text style={styles.date}>{displayDate}</Text>
-        <Text style={styles.title}>Bonjour, {data.firstName} !</Text>
+        <Text style={styles.title}>Bonjour, {user?.firstName} !</Text>
         <Text style={styles.description}>
           Retrouvez les informations essentielles de vos compagnons, au même
           endroit.
@@ -104,7 +105,6 @@ const HomeIndex = () => {
             <Text style={styles.animal}>Mes animaux →</Text>
           </TouchableOpacity>
         </View>
-
         {data.animalsData.length === 0 ? (
           <TouchableOpacity
             style={styles.addAnimalButton}
@@ -180,16 +180,15 @@ const HomeIndex = () => {
             )}
           />
         )}
-
         <Text style={styles.titleAccess}>Accès Rapide</Text>
         <TouchableOpacity
           style={styles.fastAccessCard}
           onPress={() => router.push("/treatment")}
         >
-          <FontAwesome
-            name="heart-o"
+          <Feather
+            name="heart"
             size={20}
-            color="black"
+            color="#193e32"
             style={styles.icons}
           />
           <View style={styles.titleDisposition}>
@@ -204,10 +203,10 @@ const HomeIndex = () => {
           style={styles.fastAccessCard}
           onPress={() => router.push("/vet")}
         >
-          <FontAwesome
-            name="location-arrow"
+          <Feather
+            name="map-pin"
             size={20}
-            color="black"
+            color="#193e32"
             style={styles.icons}
           />
           <View style={styles.titleDisposition}>
@@ -220,10 +219,10 @@ const HomeIndex = () => {
           style={styles.fastAccessCard}
           onPress={() => router.push("/document")}
         >
-          <FontAwesome
-            name="folder-open"
+          <Feather
+            name="folder"
             size={20}
-            color="black"
+            color="#193e32"
             style={styles.icons}
           />
           <View style={styles.titleDisposition}>
@@ -234,7 +233,6 @@ const HomeIndex = () => {
           </View>
           <Text>→</Text>
         </TouchableOpacity>
-
         <StatusBar style="auto" />
       </View>
     </ScrollView>
