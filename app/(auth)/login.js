@@ -7,8 +7,8 @@ import {
   TextInput,
   ActivityIndicator,
 } from "react-native";
-import { useState, useContext, useEffect } from "react";
-import FontAwesome5 from "@react-native-vector-icons/fontawesome5";
+import { useState, useContext } from "react";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { SessionContext } from "../../context/SessionContext";
 import axios from "axios";
 import { Link } from "expo-router";
@@ -52,24 +52,20 @@ const Login = () => {
     >
       <View style={styles.header}>
         <View style={styles.logo}>
-          <FontAwesome5 name="paw" size={20} color="#E3EFD7" />
+          <FontAwesome name="paw" size={20} color="#E3EFD7" />
         </View>
-        <Text>Pawport</Text>
+        <Text style={styles.brand}>Pawport</Text>
       </View>
       <View style={styles.insert}>
         <View style={styles.loginButtons}>
           <TouchableOpacity>
             <Text>Connexion</Text>
           </TouchableOpacity>
-          <TouchableOpacity>
-            <Link href="/signup">
+          <Link href="/signup" asChild>
+            <TouchableOpacity>
               <Text>Inscription</Text>
-            </Link>
-            <Link href="/signup">
-              <Text>Inscription</Text>
-            </Link>
-            <Text>Inscription</Text>
-          </TouchableOpacity>
+            </TouchableOpacity>
+          </Link>
         </View>
         <View>
           <Text style={styles.welcome}>Bienvenue !</Text>
@@ -99,11 +95,14 @@ const Login = () => {
             value={password}
           />
           <Text style={styles.caracterText}>Au moins 8 caractères.</Text>
+          {errorMessage ? (
+            <Text style={styles.errorText}>{errorMessage}</Text>
+          ) : null}
           <TouchableOpacity
-            style={styles.loginButton}
+            style={styles.logInButton}
             onPress={handleLoginPress}
           >
-            <Text style={styles.loginButtonText}>Se connecter</Text>
+            <Text style={styles.logInButtonText}>Se connecter</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -122,16 +121,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   header: {
-    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
     marginBottom: 20,
-    fontSize: 15,
-    fontWeight: "bold",
   },
   logo: {
     backgroundColor: "#1A3E32",
     borderRadius: 10,
     height: 32,
     width: 32,
+  },
+  brand: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#18372E",
   },
   insert: {
     marginLeft: 15,
@@ -141,11 +145,12 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   loginButtons: {
-    width: 130,
     height: 35,
     backgroundColor: "#EDF2E8",
     borderRadius: 10,
-    display: "flex",
+    gap: 10,
+    flexDirection: "row",
+    alignSelf: "flex-start",
     marginBottom: 30,
   },
   welcome: {
@@ -172,89 +177,18 @@ const styles = StyleSheet.create({
   },
   welcomeText: { color: "#617369", fontSize: 14, marginBottom: 25 },
   caracterText: { color: "#8A9B8E", fontSize: 15, marginBottom: 17 },
-  loginButton: { backgroundColor: "#1A3E32", borderRadius: 10, height: 35 },
-  loginButtonText: {
-    color: "#ffffff",
-    fontSize: 14,
-    fontWeight: "bold",
-    textAlign: "center",
-    alignItems: "center",
-    marginBottom: 15,
-  },
-  welcomeText: { color: "#617369", fontSize: 14, marginBottom: 25 },
-  caracterText: { color: "#8A9B8E", fontSize: 15, marginBottom: 17 },
-  loginButton: { backgroundColor: "#1A3E32", borderRadius: 10, height: 35 },
-  loginButtonText: {
-    color: "#ffffff",
-    fontSize: 14,
-    fontWeight: "bold",
-    textAlign: "center",
-    alignItems: "center",
+  logInButton: {
+    backgroundColor: "#1A3E32",
+    borderRadius: 10,
+    height: 35,
     justifyContent: "center",
   },
-  header: {
-    display: "flex",
-    marginBottom: 20,
-    fontSize: 15,
-    fontWeight: "bold",
-  },
-  logo: {
-    backgroundColor: "#1A3E32",
-    borderRadius: 10,
-    height: 32,
-    width: 32,
-  },
-  insert: {
-    marginLeft: 15,
-    marginRight: 15,
-    backgroundColor: "#ffffff",
-    borderRadius: 15,
-    padding: 20,
-  },
-  loginButtons: {
-    width: 130,
-    height: 35,
-    backgroundColor: "#EDF2E8",
-    borderRadius: 10,
-    display: "flex",
-    marginBottom: 30,
-  },
-  welcome: {
-    color: "#18372E",
-    fontSize: 27,
-    marginBottom: 15,
-    fontWeight: "bold",
-  },
-  input: {
-    height: 40,
-    backgroundColor: "#FCFCF8",
-    borderColor: "#87998C",
-    borderStyle: "solid",
-    borderWidth: 1,
-    borderRadius: 5,
-    marginBottom: 15,
-    paddingLeft: 10,
-  },
-  inputText: {
-    color: "#1E3A31",
-    fontSize: 15,
-    fontWeight: 500,
-    marginBottom: 10,
-  },
-  welcomeText: { color: "#617369", fontSize: 14, marginBottom: 25 },
-  caracterText: { color: "#8A9B8E", fontSize: 15, marginBottom: 17 },
-  loginButton: { backgroundColor: "#1A3E32", borderRadius: 10, height: 35 },
-  loginButtonText: {
+  logInButtonText: {
     color: "#ffffff",
     fontSize: 14,
     fontWeight: "bold",
     textAlign: "center",
-    alignItems: "center",
+    marginBottom: 15,
   },
-  inputText: {
-    color: "#1E3A31",
-    fontSize: 15,
-    fontWeight: 500,
-    marginBottom: 10,
-  },
+  errorText: { color: "#B3261E", fontSize: 14, marginBottom: 12 },
 });

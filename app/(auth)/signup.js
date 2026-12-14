@@ -8,47 +8,34 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useState, useContext, useEffect } from "react";
-import FontAwesome5 from "@react-native-vector-icons/fontawesome5";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
 import axios from "axios";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { SessionContext } from "../../context/SessionContext";
 import { Link } from "expo-router";
 
 const Signup = () => {
-  // const { authentification } = useContext(AuthContext);
+  const { signIn } = useContext(SessionContext);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const [isLoading, setisLoading] = useState(true);
-
-  useEffect(() => {
-    const getAsyncStorage = async () => {
-      setisLoading(true);
-      const userToken = await AsyncStorage.getItem("userToken");
-      const userID = await AsyncStorage.getItem("userID");
-      if (userToken && userID) {
-        // authentification(userToken, userID);
-      }
-      setisLoading(false);
-    };
-    getAsyncStorage();
-  }, []);
+  const [isLoading, setisLoading] = useState(false);
 
   const handleLoginPress = async () => {
     if (!email || !password || !firstName) {
       setErrorMessage("Please fill all fields");
     }
     try {
+      setIsLoading(true);
+      setErrorMessage("");
+
       const { data } = await axios.post("http://localhost:3000//user/signup", {
         firstName,
         email,
         password,
       });
-      if (data.token) {
-        setErrorMessage("");
-        authentification(data.token, data.id);
-      }
+      await signIn(data.token, String(data.id));
     } catch (error) {
       setErrorMessage(error.response?.data?.error);
     }
@@ -63,17 +50,17 @@ const Signup = () => {
     >
       <View style={styles.header}>
         <View style={styles.logo}>
-          <FontAwesome5 name="paw" size={20} color="#E3EFD7" />
+          <FontAwesome name="paw" size={20} color="#E3EFD7" />
         </View>
-        <Text>Pawport</Text>
+        <Text style={styles.brand}>Pawport</Text>
       </View>
       <View style={styles.insert}>
         <View style={styles.loginButtons}>
-          <TouchableOpacity>
-            <Link href="/login">
+          <Link href="/login" asChild>
+            <TouchableOpacity>
               <Text>Connexion</Text>
-            </Link>
-          </TouchableOpacity>
+            </TouchableOpacity>
+          </Link>
           <TouchableOpacity>
             <Text>Inscription</Text>
           </TouchableOpacity>
@@ -116,6 +103,9 @@ const Signup = () => {
             value={password}
           />
           <Text style={styles.caracterText}>Au moins 8 caractères.</Text>
+          {errorMessage ? (
+            <Text style={styles.errorText}>{errorMessage}</Text>
+          ) : null}
           <TouchableOpacity style={styles.loginButton}>
             <Text style={styles.loginButtonText}>Créer mon compte</Text>
           </TouchableOpacity>
@@ -136,16 +126,23 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   header: {
-    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
     marginBottom: 20,
-    fontSize: 15,
-    fontWeight: "bold",
   },
   logo: {
     backgroundColor: "#1A3E32",
     borderRadius: 10,
     height: 32,
     width: 32,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  brand: {
+    fontSize: 20,
+    fontWeight: "bold",
+    color: "#18372E",
   },
   insert: {
     marginLeft: 15,
@@ -155,11 +152,13 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   loginButtons: {
-    width: 130,
     height: 35,
+    textAlign: "center",
     backgroundColor: "#EDF2E8",
     borderRadius: 10,
-    display: "flex",
+    gap: 10,
+    flexDirection: "row",
+    alignSelf: "flex-start",
     marginBottom: 30,
   },
   welcome: {
@@ -186,12 +185,17 @@ const styles = StyleSheet.create({
   },
   welcomeText: { color: "#617369", fontSize: 14, marginBottom: 25 },
   caracterText: { color: "#8A9B8E", fontSize: 15, marginBottom: 17 },
-  loginButton: { backgroundColor: "#1A3E32", borderRadius: 10, height: 35 },
+  loginButton: {
+    backgroundColor: "#1A3E32",
+    borderRadius: 10,
+    height: 35,
+    justifyContent: "center",
+  },
   loginButtonText: {
     color: "#ffffff",
     fontSize: 14,
     fontWeight: "bold",
     textAlign: "center",
-    alignItems: "center",
   },
+  errorText: { color: "#B3261E", fontSize: 14, marginBottom: 12 },
 });
