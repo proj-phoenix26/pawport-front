@@ -6,6 +6,7 @@
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
 >>>>>>> 28570e7 (feat(IHM-002): implement navigation and account management)
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -21,6 +22,12 @@
     "@expo/vector-icons": "^15.0.3",
     "@react-native-async-storage/async-storage": "^3.1.1",
 >>>>>>> 19649b1 (beginings of login page)
+=======
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@expo/vector-icons": "^15.0.3",
+    "@react-native-async-storage/async-storage": "^3.1.1",
+    "@react-native-async-storage/async-storage": "2.2.0",
+>>>>>>> 3f6de39 (login screen + signup screen)
     "@react-native-vector-icons/feather": "^14.0.0",
     "@react-native-vector-icons/material-design-icons": "^14.0.0",
 <<<<<<< HEAD
