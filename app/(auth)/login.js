@@ -106,40 +106,6 @@ const Login = () => {
   );
 };
 
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoCorrect={false}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Mot de passe"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-      />
-
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-
-      <Pressable
-        style={styles.button}
-        onPress={handleSignIn}
-        disabled={isSubmitting}
-      >
-        {isSubmitting ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text style={styles.buttonText}>Se connecter</Text>
-        )}
-      </Pressable>
-    </KeyboardAvoidingView>
-  );
-};
-
 export default Login;
 
 const styles = StyleSheet.create({
@@ -220,24 +186,62 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  header: { display: "flex" },
-  logo: { backgroundColor: "#1A3E32", borderRadius: 10, height: 32, width: 32 },
+  header: {
+    display: "flex",
+    marginBottom: 20,
+    fontSize: 15,
+    fontWeight: "bold",
+  },
+  logo: {
+    backgroundColor: "#1A3E32",
+    borderRadius: 10,
+    height: 32,
+    width: 32,
+  },
   insert: {
     height: 450,
-    width: 305,
+    marginLeft: 15,
+    marginRight: 15,
     backgroundColor: "#ffffff",
-    borderRadius: 10,
+    borderRadius: 15,
     padding: 20,
   },
-  welcome: { color: "#18372E", fontSize: 1 },
+  loginButtons: {
+    width: 130,
+    height: 35,
+    backgroundColor: "#EDF2E8",
+    borderRadius: 10,
+    display: "flex",
+    marginBottom: 30,
+  },
+  welcome: {
+    color: "#18372E",
+    fontSize: 27,
+    marginBottom: 15,
+    fontWeight: "bold",
+  },
   input: {
     height: 40,
     width: 260,
     backgroundColor: "#FCFCF8",
     borderColor: "#87998C",
     borderRadius: 5,
+    marginBottom: 15,
   },
-  caracterText: { color: "#8A9B8E", fontSize: 12, marginBottom: 17 },
-  loginButton: { backgroundColor: "#1A3E32", borderRadius: 5 },
-  loginButtonText: { color: "#ffffff" },
+  inputText: {
+    color: "#1E3A31",
+    fontSize: 15,
+    fontWeight: 500,
+    marginBottom: 10,
+  },
+  welcomeText: { color: "#617369", fontSize: 14, marginBottom: 25 },
+  caracterText: { color: "#8A9B8E", fontSize: 15, marginBottom: 17 },
+  loginButton: { backgroundColor: "#1A3E32", borderRadius: 10, height: 35 },
+  loginButtonText: {
+    color: "#ffffff",
+    fontSize: 14,
+    fontWeight: "bold",
+    textAlign: "center",
+    alignItems: "center",
+  },
 });
