@@ -24,13 +24,21 @@ const RootNavigator = () => {
     <Stack screenOptions={{ headerShown: false }}>
       {/* Écrans d'authentification accessibles uniquement
           lorsque l'utilisateur n'est pas connecté */}
+<<<<<<< HEAD
       <Stack.Protected guard={!isAuthenticated} redirectTo="(main)/home">
+=======
+      <Stack.Protected guard={!isAuthenticated}>
+>>>>>>> fa6388c (feat(IHM-002): implement navigation and account management)
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
 
       {/* Écrans principaux accessibles uniquement
           lorsque l'utilisateur est connecté */}
+<<<<<<< HEAD
       <Stack.Protected guard={isAuthenticated} redirectTo="(auth)">
+=======
+      <Stack.Protected guard={isAuthenticated}>
+>>>>>>> fa6388c (feat(IHM-002): implement navigation and account management)
         <Stack.Screen name="(main)" />
       </Stack.Protected>
     </Stack>

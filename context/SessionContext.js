@@ -1,7 +1,6 @@
 import { createContext, useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
-import { buildUrl } from "../helpers/urlHelper";
 
 // URL du backend Pawport
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
@@ -28,8 +27,27 @@ export const SessionContextProvider = ({ children }) => {
 
   // Restaure la session utilisateur au démarrage de l'application
   useEffect(() => {
-    setToken(null);
-    setUserId(null);
+    const restoreSession = async () => {
+      try {
+        // Récupère les informations enregistrées lors de la connexion
+        const storedToken = await AsyncStorage.getItem("token");
+        const storedUserId = await AsyncStorage.getItem("userId");
+
+        // Restaure la session si les deux informations sont présentes
+        if (storedToken && storedUserId) {
+          setToken(storedToken);
+          setUserId(storedUserId);
+        }
+      } catch (error) {
+        // Affiche une éventuelle erreur de lecture du stockage local
+        console.error("Erreur restauration de la session :", error.message);
+      } finally {
+        // Indique au RootNavigator que la restauration est terminée
+        setIsRestoringSession(false);
+      }
+    };
+
+    restoreSession();
   }, []);
 
   // Enregistre la session lors de la connexion
@@ -89,7 +107,7 @@ export const SessionContextProvider = ({ children }) => {
       }
 
       // Récupère le profil depuis le backend
-      const response = await axios.get(buildUrl(API_URL, "user"), {
+      const response = await axios.get(`${API_URL}/user/${userId}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -99,17 +117,18 @@ export const SessionContextProvider = ({ children }) => {
       // Enregistre les informations du profil dans le contexte
       setUser(response.data);
     } catch (error) {
-      console.error("Erreur consultation du profil :", error.message);
+      console.log("Erreur consultation du profil :", error.message);
+
       setUserError("Impossible de récupérer votre profil.");
     } finally {
       setIsLoadingUser(false);
     }
   };
 
+  // Récupère le profil lorsque la session change
   useEffect(() => {
-    if (isRestoringSession) return;
     fetchUser();
-  }, [isRestoringSession, token, userId]);
+  }, [token, userId]);
 
   // Partage les informations et les fonctions avec les composants enfants
   return (

@@ -84,7 +84,11 @@ const MainLayout = () => {
         />
 
         <Tabs.Screen
+<<<<<<< HEAD
           name="more"
+=======
+          name="more/index"
+>>>>>>> fa6388c (feat(IHM-002): implement navigation and account management)
           options={{
             title: "Plus",
             tabBarIcon: ({ color, size }) => (
