@@ -14,7 +14,11 @@ import { useState, useEffect, useContext } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import { FontAwesome } from "@react-native-vector-icons/fontawesome";
 import { Feather } from "@react-native-vector-icons/feather";
+import { SessionContext } from "../../../context/SessionContext";
 import { buildUrl, getApiBaseUrl } from "../../../helpers/urlHelper";
+
+// URL du backend Pawport
+const API_URL = getApiBaseUrl();
 
 const HomeIndex = () => {
   const [data, setData] = useState({});
@@ -27,8 +31,6 @@ const HomeIndex = () => {
   const cardWidth =
     data.animalsData?.length > 1 ? (width - 60) * 0.82 : width - 60;
   const cardPadding = data.animalsData?.length > 1 ? 15 : 30;
-
-  const API_URL = getApiBaseUrl();
 
   const fetchData = async () => {
     try {
