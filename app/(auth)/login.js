@@ -76,11 +76,6 @@ const Login = () => {
             au même endroit.
           </Text>
           <Text style={styles.inputText}>Adresse e-mail</Text>
-          <Text style={styles.welcomeText}>
-            Retrouve les passeports, les soins et les rappels de tes compagnons
-            au même endroit.
-          </Text>
-          <Text style={styles.inputText}>Adresse e-mail</Text>
           <TextInput
             style={styles.input}
             placeholder="camille@example.com"
@@ -208,7 +203,6 @@ const styles = StyleSheet.create({
     width: 32,
   },
   insert: {
-    height: 450,
     marginLeft: 15,
     marginRight: 15,
     backgroundColor: "#ffffff",
@@ -231,11 +225,13 @@ const styles = StyleSheet.create({
   },
   input: {
     height: 40,
-    width: 260,
     backgroundColor: "#FCFCF8",
     borderColor: "#87998C",
+    borderStyle: "solid",
+    borderWidth: 1,
     borderRadius: 5,
     marginBottom: 15,
+    paddingLeft: 10,
   },
   inputText: {
     color: "#1E3A31",
