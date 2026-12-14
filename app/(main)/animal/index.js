@@ -1,10 +1,19 @@
 import { StatusBar } from "expo-status-bar";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, TouchableOpacity } from "react-native";
+import { router } from "expo-router";
 
 const AnimalIndex = () => {
   return (
     <View style={styles.container}>
-      <Text>app/animal/index.js</Text>
+      <Text>Mes animaux</Text>
+
+      <TouchableOpacity
+        style={styles.button}
+        onPress={() => router.push("/animal/add")}
+      >
+        <Text style={styles.buttonText}>+ Ajouter un animal</Text>
+      </TouchableOpacity>
+
       <StatusBar style="auto" />
     </View>
   );
