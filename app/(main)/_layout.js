@@ -84,7 +84,7 @@ const MainLayout = () => {
         />
 
         <Tabs.Screen
-          name="more/index"
+          name="more"
           options={{
             title: "Plus",
             tabBarIcon: ({ color, size }) => (

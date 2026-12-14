@@ -1,7 +1,7 @@
 import { createContext, useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { buildUrl } from "../helpers/urlHelper";
 import axios from "axios";
+import { buildUrl } from "../helpers/urlHelper";
 
 // URL du backend Pawport
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
@@ -114,7 +114,7 @@ export const SessionContextProvider = ({ children }) => {
       }
 
       // Récupère le profil depuis le backend
-      const response = await axios.get(buildUrl(API_URL, `/user/${userId}`), {
+      const response = await axios.get(buildUrl(API_URL, "user"), {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -124,11 +124,7 @@ export const SessionContextProvider = ({ children }) => {
       // Enregistre les informations du profil dans le contexte
       setUser(response.data);
     } catch (error) {
-      console.error(
-        "Erreur consultation du profil :",
-        error.response?.status,
-        error.response?.data ?? error.message,
-      );
+      console.error("Erreur consultation du profil :", error.message);
       setUserError("Impossible de récupérer votre profil.");
     } finally {
       setIsLoadingUser(false);

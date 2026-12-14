@@ -14,14 +14,14 @@ import { router } from "expo-router";
 import axios from "axios";
 import * as ImagePicker from "expo-image-picker";
 import { SessionContext } from "../../../context/SessionContext";
+import { buildUrl } from "../../../helpers/urlHelper";
 
 // URL du backend Pawport
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 const EditProfile = () => {
   // Récupère les informations utilisateur depuis le contexte
-  const { token, userId, user, fetchUser, signOut } =
-    useContext(SessionContext);
+  const { token, user, fetchUser, signOut } = useContext(SessionContext);
 
   // Informations personnelles modifiables
   const [firstName, setFirstName] = useState("");
@@ -155,7 +155,7 @@ const EditProfile = () => {
       // Envoie les informations sans modifier l'adresse e-mail
       // La modification de l'adresse e-mail est prévue en V2
       const response = await axios.put(
-        `${API_URL}/user/update/${userId}`,
+        buildUrl(API_URL, "user/update"),
         formData,
         {
           headers: {
@@ -226,7 +226,7 @@ const EditProfile = () => {
 
       // Envoie les deux mots de passe attendus par le backend
       await axios.put(
-        `${API_URL}/user/update/password/${userId}`,
+        buildUrl(API_URL, "user/update/password"),
         {
           currentPassword,
           newPassword,
@@ -247,12 +247,12 @@ const EditProfile = () => {
       await signOut();
     } catch (error) {
       // Le middleware valide le nouveau mot de passe (400)
-      // La route renvoie 403 si le mot de passe actuel est incorrect
+      // La route renvoie 401 si le mot de passe actuel est incorrect
       if (error.response?.status === 400) {
         setNewPasswordError(
           error.response.data.message || "Nouveau mot de passe invalide.",
         );
-      } else if (error.response?.status === 403) {
+      } else if (error.response?.status === 401) {
         setCurrentPasswordError(
           error.response.data.message ||
             "Impossible de vérifier le mot de passe actuel.",
