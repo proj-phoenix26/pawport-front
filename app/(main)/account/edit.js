@@ -14,10 +14,10 @@ import { router } from "expo-router";
 import axios from "axios";
 import * as ImagePicker from "expo-image-picker";
 import { SessionContext } from "../../../context/SessionContext";
-import { buildUrl } from "../../../helpers/urlHelper";
+import { buildUrl, getApiBaseUrl } from "../../../helpers/urlHelper";
 
 // URL du backend Pawport
-const API_URL = process.env.EXPO_PUBLIC_API_URL;
+const API_URL = getApiBaseUrl();
 
 const EditProfile = () => {
   // Récupère les informations utilisateur depuis le contexte

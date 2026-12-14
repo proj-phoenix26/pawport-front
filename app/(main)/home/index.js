@@ -3,7 +3,6 @@ import {
   StyleSheet,
   Text,
   View,
-  Platform,
   FlatList,
   TouchableOpacity,
   Image,
@@ -12,11 +11,15 @@ import {
 } from "react-native";
 import axios from "axios";
 import { useState, useEffect, useContext } from "react";
-import { SessionContext } from "../../../context/SessionContext";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { FontAwesome } from "@react-native-vector-icons/fontawesome";
 import { Feather } from "@react-native-vector-icons/feather";
+import { SessionContext } from "../../../context/SessionContext";
+import { buildUrl, getApiBaseUrl } from "../../../helpers/urlHelper";
+
+// URL du backend Pawport
+const API_URL = getApiBaseUrl();
 
 const HomeIndex = () => {
   const [data, setData] = useState({});
@@ -30,12 +33,9 @@ const HomeIndex = () => {
     data.animalsData?.length > 1 ? (width - 60) * 0.82 : width - 60;
   const cardPadding = data.animalsData?.length > 1 ? 15 : 30;
 
-  const API_URL =
-    Platform.OS === "ios" ? "http://192.168.1.11:3000" : "http://10.0.2.2:3000";
-
   const fetchData = async () => {
     try {
-      const response = await axios.get(`${API_URL}/home`, {
+      const response = await axios.get(buildUrl(API_URL, "home"), {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -325,7 +325,6 @@ const styles = StyleSheet.create({
     width: "40%",
     height: "100%",
     overflow: "hidden",
-
     marginLeft: -1,
   },
   animalPicture: {
@@ -340,7 +339,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingVertical: 10,
   },
-
   passportText: {
     color: "#1E3B32",
     textAlign: "center",
@@ -359,7 +357,6 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 15,
   },
-
   fastAccessCard: {
     backgroundColor: "white",
     borderRadius: 10,
