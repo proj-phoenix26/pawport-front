@@ -31,14 +31,20 @@ export const SessionContextProvider = ({ children }) => {
   useEffect(() => {
     const restoreSession = async () => {
       try {
-        // Récupère les informations enregistrées lors de la connexion
-        const storedToken = await AsyncStorage.getItem("token");
-        const storedUserId = await AsyncStorage.getItem("userId");
-
+        const testToken = process.env.EXPO_PUBLIC_TEST_TOKEN;
+        const testUserId = process.env.EXPO_PUBLIC_TEST_USER_ID;
         // Restaure la session si les deux informations sont présentes
-        if (storedToken && storedUserId) {
-          setToken(storedToken);
-          setUserId(storedUserId);
+        if (testToken && testUserId) {
+          setToken(testToken);
+          setUserId(testUserId);
+        } else {
+          // Récupère les informations enregistrées lors de la connexion
+          const storedToken = await AsyncStorage.getItem("token");
+          const storedUserId = await AsyncStorage.getItem("userId");
+          if (storedToken && storedUserId) {
+            setToken(storedToken);
+            setUserId(storedUserId);
+          }
         }
       } catch (error) {
         // Affiche une éventuelle erreur de lecture du stockage local
@@ -119,18 +125,21 @@ export const SessionContextProvider = ({ children }) => {
       // Enregistre les informations du profil dans le contexte
       setUser(response.data);
     } catch (error) {
-      console.log("Erreur consultation du profil :", error.message);
-
+      console.error(
+        "Erreur consultation du profil :",
+        error.response?.status,
+        error.response?.data ?? error.message,
+      );
       setUserError("Impossible de récupérer votre profil.");
     } finally {
       setIsLoadingUser(false);
     }
   };
 
-  // Récupère le profil lorsque la session change
   useEffect(() => {
+    if (isRestoringSession) return;
     fetchUser();
-  }, [token, userId]);
+  }, [isRestoringSession, token, userId]);
 
   // Partage les informations et les fonctions avec les composants enfants
   return (
