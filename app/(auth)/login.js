@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   View,
   TextInput,
-<<<<<<< HEAD
   ActivityIndicator,
 } from "react-native";
 import { useState, useContext, useEffect } from "react";
@@ -49,32 +48,14 @@ const Login = () => {
         setErrorMessage("");
         authentification(data.token, data.id);
       }
-=======
-} from "react-native";
-import { useState } from "react";
-import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
-// import axios from "axios";
-
-const Login = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
-
-  const handleLoginPress = async () => {
-    try {
->>>>>>> b99278c (beginings of login page)
     } catch (error) {
       setErrorMessage(error.response?.data?.error);
     }
   };
 
-<<<<<<< HEAD
   return isLoading ? (
     <ActivityIndicator />
   ) : (
-=======
-  return (
->>>>>>> b99278c (beginings of login page)
     <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.logo}>
@@ -83,15 +64,14 @@ const Login = () => {
         <Text>Pawport</Text>
       </View>
       <View style={styles.insert}>
-<<<<<<< HEAD
         <View style={styles.loginButtons}>
-=======
-        <View>
->>>>>>> b99278c (beginings of login page)
           <TouchableOpacity>
             <Text>Connexion</Text>
           </TouchableOpacity>
           <TouchableOpacity>
+            <Link href="/signup">
+              <Text>Inscription</Text>
+            </Link>
 <<<<<<< HEAD
             <Link href="/signup">
               <Text>Inscription</Text>
@@ -110,12 +90,11 @@ const Login = () => {
           </Text>
           <Text style={styles.inputText}>Adresse e-mail</Text>
 =======
-          <Text>
+          <Text style={styles.welcomeText}>
             Retrouve les passeports, les soins et les rappels de tes compagnons
             au même endroit.
           </Text>
-          <Text>Adresse e-mail</Text>
->>>>>>> b99278c (beginings of login page)
+          <Text style={styles.inputText}>Adresse e-mail</Text>
           <TextInput
             style={styles.input}
             placeholder="camille@example.com"
@@ -125,11 +104,7 @@ const Login = () => {
             }}
             value={email}
           />
-<<<<<<< HEAD
           <Text style={styles.inputText}>Mot de passe</Text>
-=======
-          <Text>Mot de passe</Text>
->>>>>>> b99278c (beginings of login page)
           <TextInput
             style={styles.input}
             placeholder="password"
@@ -160,7 +135,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-<<<<<<< HEAD
   header: {
     display: "flex",
     marginBottom: 20,
@@ -195,18 +169,6 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     fontWeight: "bold",
   },
-=======
-  header: { display: "flex" },
-  logo: { backgroundColor: "#1A3E32", borderRadius: 10, height: 32, width: 32 },
-  insert: {
-    height: 450,
-    width: 305,
-    backgroundColor: "#ffffff",
-    borderRadius: 10,
-    padding: 20,
-  },
-  welcome: { color: "#18372E", fontSize: 1 },
->>>>>>> b99278c (beginings of login page)
   input: {
     height: 40,
     width: 260,
@@ -233,9 +195,22 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 =======
+    marginBottom: 15,
   },
-  caracterText: { color: "#8A9B8E", fontSize: 12, marginBottom: 17 },
-  loginButton: { backgroundColor: "#1A3E32", borderRadius: 5 },
-  loginButtonText: { color: "#ffffff" },
->>>>>>> b99278c (beginings of login page)
+  inputText: {
+    color: "#1E3A31",
+    fontSize: 15,
+    fontWeight: 500,
+    marginBottom: 10,
+  },
+  welcomeText: { color: "#617369", fontSize: 14, marginBottom: 25 },
+  caracterText: { color: "#8A9B8E", fontSize: 15, marginBottom: 17 },
+  loginButton: { backgroundColor: "#1A3E32", borderRadius: 10, height: 35 },
+  loginButtonText: {
+    color: "#ffffff",
+    fontSize: 14,
+    fontWeight: "bold",
+    textAlign: "center",
+    alignItems: "center",
+  },
 });
