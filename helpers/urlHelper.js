@@ -47,6 +47,10 @@ export const buildUrl = (baseUrl, route = "", params = {}) => {
   // Retourne l'URL complète sous forme de chaîne.
   return url.toString();
 };
+<<<<<<< HEAD
+=======
+
+>>>>>>> 0d5688e (fix redirectTo warnings in RootNavigator, add getApiBaseUrl func in helpers, update code to use getApiBaseUrl func)
 export const getApiBaseUrl = () => {
   return Platform.OS === "ios"
     ? process.env.EXPO_PUBLIC_IOS_API_URL
