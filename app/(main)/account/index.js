@@ -14,10 +14,7 @@ import { useState, useEffect, useContext } from "react";
 import { useRouter } from "expo-router";
 import axios from "axios";
 import { SessionContext } from "../../../context/SessionContext";
-<<<<<<< HEAD
 import { buildUrl } from "../../../helpers/urlHelper";
-=======
->>>>>>> fa6388c (feat(IHM-002): implement navigation and account management)
 
 // URL du backend Pawport
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
@@ -51,23 +48,11 @@ const Account = () => {
       setIsAccountActionRunning(true);
 
       // Invalide le token dans la base de données
-<<<<<<< HEAD
       await axios.post(buildUrl(API_URL, "user/logout"), {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-=======
-      await axios.post(
-        `${API_URL}/user/logout`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        },
-      );
->>>>>>> fa6388c (feat(IHM-002): implement navigation and account management)
 
       // Supprime la session locale depuis le contexte
       await signOut();
@@ -84,11 +69,7 @@ const Account = () => {
       setIsAccountActionRunning(true);
 
       // Demande la suppression du compte et de ses données au backend
-<<<<<<< HEAD
       await axios.delete(buildUrl(API_URL, "user/delete"), {
-=======
-      await axios.delete(`${API_URL}/user/delete/${userId}`, {
->>>>>>> fa6388c (feat(IHM-002): implement navigation and account management)
         headers: {
           Authorization: `Bearer ${token}`,
         },

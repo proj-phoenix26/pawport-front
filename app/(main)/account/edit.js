@@ -14,22 +14,14 @@ import { router } from "expo-router";
 import axios from "axios";
 import * as ImagePicker from "expo-image-picker";
 import { SessionContext } from "../../../context/SessionContext";
-<<<<<<< HEAD
 import { buildUrl } from "../../../helpers/urlHelper";
-=======
->>>>>>> fa6388c (feat(IHM-002): implement navigation and account management)
 
 // URL du backend Pawport
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 const EditProfile = () => {
   // Récupère les informations utilisateur depuis le contexte
-<<<<<<< HEAD
   const { token, user, fetchUser, signOut } = useContext(SessionContext);
-=======
-  const { token, userId, user, fetchUser, signOut } =
-    useContext(SessionContext);
->>>>>>> fa6388c (feat(IHM-002): implement navigation and account management)
 
   // Informations personnelles modifiables
   const [firstName, setFirstName] = useState("");
@@ -163,11 +155,7 @@ const EditProfile = () => {
       // Envoie les informations sans modifier l'adresse e-mail
       // La modification de l'adresse e-mail est prévue en V2
       const response = await axios.put(
-<<<<<<< HEAD
         buildUrl(API_URL, "user/update"),
-=======
-        `${API_URL}/user/update/${userId}`,
->>>>>>> fa6388c (feat(IHM-002): implement navigation and account management)
         formData,
         {
           headers: {
@@ -238,11 +226,7 @@ const EditProfile = () => {
 
       // Envoie les deux mots de passe attendus par le backend
       await axios.put(
-<<<<<<< HEAD
         buildUrl(API_URL, "user/update/password"),
-=======
-        `${API_URL}/user/update/password/${userId}`,
->>>>>>> fa6388c (feat(IHM-002): implement navigation and account management)
         {
           currentPassword,
           newPassword,
@@ -263,20 +247,12 @@ const EditProfile = () => {
       await signOut();
     } catch (error) {
       // Le middleware valide le nouveau mot de passe (400)
-<<<<<<< HEAD
       // La route renvoie 401 si le mot de passe actuel est incorrect
-=======
-      // La route renvoie 403 si le mot de passe actuel est incorrect
->>>>>>> fa6388c (feat(IHM-002): implement navigation and account management)
       if (error.response?.status === 400) {
         setNewPasswordError(
           error.response.data.message || "Nouveau mot de passe invalide.",
         );
-<<<<<<< HEAD
       } else if (error.response?.status === 401) {
-=======
-      } else if (error.response?.status === 403) {
->>>>>>> fa6388c (feat(IHM-002): implement navigation and account management)
         setCurrentPasswordError(
           error.response.data.message ||
             "Impossible de vérifier le mot de passe actuel.",
