@@ -5,8 +5,7 @@ import { buildUrl } from "../helpers/urlHelper";
 import axios from "axios";
 
 // URL du backend Pawport
-const API_URL =
-  Platform.OS === "ios" ? "http://192.168.1.11:3000" : "http://10.0.2.2:3000";
+const API_URL = process.env.EXPO_PUBLIC_API_URL;
 
 // Crée le contexte pour partager les informations utilisateur
 export const SessionContext = createContext();
@@ -30,8 +29,27 @@ export const SessionContextProvider = ({ children }) => {
 
   // Restaure la session utilisateur au démarrage de l'application
   useEffect(() => {
-    setToken(null);
-    setUserId(null);
+    const restoreSession = async () => {
+      try {
+        // Récupère les informations enregistrées lors de la connexion
+        const storedToken = await AsyncStorage.getItem("token");
+        const storedUserId = await AsyncStorage.getItem("userId");
+
+        // Restaure la session si les deux informations sont présentes
+        if (storedToken && storedUserId) {
+          setToken(storedToken);
+          setUserId(storedUserId);
+        }
+      } catch (error) {
+        // Affiche une éventuelle erreur de lecture du stockage local
+        console.error("Erreur restauration de la session :", error.message);
+      } finally {
+        // Indique au RootNavigator que la restauration est terminée
+        setIsRestoringSession(false);
+      }
+    };
+
+    restoreSession();
   }, []);
 
   // Enregistre la session lors de la connexion
@@ -101,21 +119,18 @@ export const SessionContextProvider = ({ children }) => {
       // Enregistre les informations du profil dans le contexte
       setUser(response.data);
     } catch (error) {
-      console.error(
-        "Erreur consultation du profil :",
-        error.response?.status,
-        error.response?.data ?? error.message,
-      );
+      console.log("Erreur consultation du profil :", error.message);
+
       setUserError("Impossible de récupérer votre profil.");
     } finally {
       setIsLoadingUser(false);
     }
   };
 
+  // Récupère le profil lorsque la session change
   useEffect(() => {
-    if (isRestoringSession) return;
     fetchUser();
-  }, [isRestoringSession, token, userId]);
+  }, [token, userId]);
 
   // Partage les informations et les fonctions avec les composants enfants
   return (
