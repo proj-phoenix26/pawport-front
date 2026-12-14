@@ -9,47 +9,38 @@ import {
 } from "react-native";
 import { useState, useContext, useEffect } from "react";
 import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
-// import { AuthContext } from "../../context/SessionContext";
+import { SessionContext } from "../../context/SessionContext";
 import axios from "axios";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+// import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Link } from "expo-router";
 
 const Login = () => {
-  // const { authentification } = useContext(AuthContext);
+  const { signIn } = useContext(SessionContext);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const [isLoading, setisLoading] = useState(true);
-
-  useEffect(() => {
-    const getAsyncStorage = async () => {
-      setisLoading(true);
-      const userToken = await AsyncStorage.getItem("userToken");
-      const userID = await AsyncStorage.getItem("userID");
-      if (userToken && userID) {
-        // authentification(userToken, userID);
-      }
-      setisLoading(false);
-    };
-    getAsyncStorage();
-  }, []);
+  const [isLoading, setIsLoading] = useState(true);
 
   const handleLoginPress = async () => {
     if (!email || !password) {
       setErrorMessage("Please fill all fields");
+      return;
     }
     try {
+      setIsLoading(true);
+      setErrorMessage("");
+
       const { data } = await axios.post("http://localhost:3000/user/signin", {
         email,
         password,
       });
-      if (data.token) {
-        setErrorMessage("");
-        authentification(data.token, data.id);
-      }
+
+      await signIn(data.token, String(data.id));
     } catch (error) {
       setErrorMessage(error.response?.data?.error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -72,24 +63,10 @@ const Login = () => {
             <Link href="/signup">
               <Text>Inscription</Text>
             </Link>
-<<<<<<< HEAD
-            <Link href="/signup">
-              <Text>Inscription</Text>
-            </Link>
-=======
-            <Text>Inscription</Text>
->>>>>>> b99278c (beginings of login page)
           </TouchableOpacity>
         </View>
         <View>
           <Text style={styles.welcome}>Bienvenue !</Text>
-<<<<<<< HEAD
-          <Text style={styles.welcomeText}>
-            Retrouve les passeports, les soins et les rappels de tes compagnons
-            au même endroit.
-          </Text>
-          <Text style={styles.inputText}>Adresse e-mail</Text>
-=======
           <Text style={styles.welcomeText}>
             Retrouve les passeports, les soins et les rappels de tes compagnons
             au même endroit.
@@ -107,7 +84,7 @@ const Login = () => {
           <Text style={styles.inputText}>Mot de passe</Text>
           <TextInput
             style={styles.input}
-            placeholder="password"
+            placeholder=""
             autoCapitalize="none"
             secureTextEntry={true}
             onChangeText={(text) => {
@@ -116,7 +93,10 @@ const Login = () => {
             value={password}
           />
           <Text style={styles.caracterText}>Au moins 8 caractères.</Text>
-          <TouchableOpacity style={styles.loginButton}>
+          <TouchableOpacity
+            style={styles.loginButton}
+            onPress={handleLoginPress}
+          >
             <Text style={styles.loginButtonText}>Se connecter</Text>
           </TouchableOpacity>
         </View>
@@ -148,7 +128,6 @@ const styles = StyleSheet.create({
     width: 32,
   },
   insert: {
-    height: 450,
     marginLeft: 15,
     marginRight: 15,
     backgroundColor: "#ffffff",
@@ -171,12 +150,13 @@ const styles = StyleSheet.create({
   },
   input: {
     height: 40,
-    width: 260,
     backgroundColor: "#FCFCF8",
     borderColor: "#87998C",
+    borderStyle: "solid",
+    borderWidth: 1,
     borderRadius: 5,
-<<<<<<< HEAD
     marginBottom: 15,
+    paddingLeft: 10,
   },
   inputText: {
     color: "#1E3A31",
@@ -193,15 +173,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
     alignItems: "center",
-  },
-=======
     marginBottom: 15,
-  },
-  inputText: {
-    color: "#1E3A31",
-    fontSize: 15,
-    fontWeight: 500,
-    marginBottom: 10,
   },
   welcomeText: { color: "#617369", fontSize: 14, marginBottom: 25 },
   caracterText: { color: "#8A9B8E", fontSize: 15, marginBottom: 17 },

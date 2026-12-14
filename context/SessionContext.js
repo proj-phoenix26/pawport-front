@@ -27,10 +27,6 @@ export const SessionContextProvider = ({ children }) => {
 
   // Restaure la session utilisateur au démarrage de l'application
   useEffect(() => {
-<<<<<<< HEAD
-    setToken(null);
-    setUserId(null);
-=======
     const restoreSession = async () => {
       try {
         // Récupère les informations enregistrées lors de la connexion
@@ -52,7 +48,6 @@ export const SessionContextProvider = ({ children }) => {
     };
 
     restoreSession();
->>>>>>> 508a8b9 (feat(IHM-002): implement navigation and account management)
   }, []);
 
   // Enregistre la session lors de la connexion

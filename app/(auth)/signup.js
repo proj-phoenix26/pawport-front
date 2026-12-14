@@ -146,7 +146,6 @@ const styles = StyleSheet.create({
     width: 32,
   },
   insert: {
-    height: 450,
     marginLeft: 15,
     marginRight: 15,
     backgroundColor: "#ffffff",
@@ -169,11 +168,13 @@ const styles = StyleSheet.create({
   },
   input: {
     height: 40,
-    width: 260,
     backgroundColor: "#FCFCF8",
     borderColor: "#87998C",
     borderRadius: 5,
     marginBottom: 15,
+    paddingLeft: 10,
+    borderStyle: "solid",
+    borderWidth: 1,
   },
   inputText: {
     color: "#1E3A31",

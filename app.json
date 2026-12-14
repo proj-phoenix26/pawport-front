@@ -23,10 +23,7 @@
     "scheme": "pawport-front",
     "plugins": [
       "@react-native-vector-icons/feather",
-<<<<<<< HEAD
-=======
       "@react-native-vector-icons/material-design-icons",
->>>>>>> 508a8b9 (feat(IHM-002): implement navigation and account management)
       "expo-font",
       "expo-router"
     ]
