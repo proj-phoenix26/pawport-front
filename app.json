@@ -26,7 +26,8 @@
       "@react-native-vector-icons/material-design-icons",
       "@react-native-vector-icons/fontawesome",
       "expo-font",
-      "expo-router"
+      "expo-router",
+      "@react-native-community/datetimepicker"
     ]
   }
 }
