@@ -23,7 +23,9 @@
     "scheme": "pawport-front",
     "plugins": [
       "@react-native-vector-icons/feather",
-      "expo-font"
+      "@react-native-vector-icons/material-design-icons",
+      "expo-font",
+      "expo-router"
     ]
   }
 }

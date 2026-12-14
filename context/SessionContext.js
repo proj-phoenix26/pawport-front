@@ -1,49 +1,150 @@
 import { createContext, useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import axios from "axios";
 
+// URL du backend Pawport
+const API_URL = process.env.EXPO_PUBLIC_API_URL;
+
+// Crée le contexte pour partager les informations utilisateur
 export const SessionContext = createContext();
 
 export const SessionContextProvider = ({ children }) => {
+  // Informations de connexion de l'utilisateur
   const [token, setToken] = useState(null);
   const [userId, setUserId] = useState(null);
 
-  // Session temporaire pour tester le layout
+  // Gère la restauration de la session au démarrage
+  const [isRestoringSession, setIsRestoringSession] = useState(true);
+
+  // Stocke les informations du profil utilisateur
+  const [user, setUser] = useState(null);
+
+  // Gère le chargement du profil
+  const [isLoadingUser, setIsLoadingUser] = useState(true);
+
+  // Gère les erreurs de récupération du profil
+  const [userError, setUserError] = useState("");
+
+  // Restaure la session utilisateur au démarrage de l'application
   useEffect(() => {
-    setToken("test-token");
-    setUserId("test-user-id");
+    const restoreSession = async () => {
+      try {
+        // Récupère les informations enregistrées lors de la connexion
+        const storedToken = await AsyncStorage.getItem("token");
+        const storedUserId = await AsyncStorage.getItem("userId");
+
+        // Restaure la session si les deux informations sont présentes
+        if (storedToken && storedUserId) {
+          setToken(storedToken);
+          setUserId(storedUserId);
+        }
+      } catch (error) {
+        // Affiche une éventuelle erreur de lecture du stockage local
+        console.error("Erreur restauration de la session :", error.message);
+      } finally {
+        // Indique au RootNavigator que la restauration est terminée
+        setIsRestoringSession(false);
+      }
+    };
+
+    restoreSession();
   }, []);
 
+  // Enregistre la session lors de la connexion
   const signIn = async (token, userId) => {
+    // Vérifie que les informations nécessaires sont présentes
     if (!token || !userId) {
-      throw new Error("Both token and userId must be provided to sign in");
+      throw new Error(
+        "Le token et l'identifiant utilisateur sont nécessaires.",
+      );
     }
-    try {
-      await AsyncStorage.multiSet([
-        ["token", token],
-        ["userId", userId],
-      ]);
 
+    try {
+      // Enregistre les informations de session dans AsyncStorage
+      await AsyncStorage.setItem("token", token);
+      await AsyncStorage.setItem("userId", userId);
+
+      // Actualise les informations de session dans le contexte
       setToken(token);
       setUserId(userId);
     } catch (error) {
-      console.error("Failed to save session", error);
+      console.error("Erreur enregistrement de la session :", error.message);
+
+      // Transmet l'erreur au composant qui appelle signIn
       throw error;
     }
   };
 
+  // Supprime la session lors de la déconnexion
   const signOut = async () => {
     try {
-      await AsyncStorage.multiRemove(["token", "userId"]);
+      // Supprime les informations de session dans AsyncStorage
+      await AsyncStorage.removeItem("token");
+      await AsyncStorage.removeItem("userId");
+
+      // Réinitialise les informations de session
       setToken(null);
       setUserId(null);
+      setUser(null);
     } catch (error) {
-      console.error("Failed to clear session", error);
+      console.error("Erreur suppression de la session :", error.message);
+
+      // Transmet l'erreur au composant qui appelle signOut
       throw error;
     }
   };
 
+  // Récupère les informations du profil utilisateur
+  const fetchUser = async () => {
+    try {
+      setIsLoadingUser(true);
+      setUserError("");
+
+      // Ne récupère pas le profil si l'utilisateur n'est pas connecté
+      if (!token || !userId) {
+        setUser(null);
+        return;
+      }
+
+      // Récupère le profil depuis le backend
+      const response = await axios.get(`${API_URL}/user/${userId}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        timeout: 10000,
+      });
+
+      // Enregistre les informations du profil dans le contexte
+      setUser(response.data);
+    } catch (error) {
+      console.log("Erreur consultation du profil :", error.message);
+
+      setUserError("Impossible de récupérer votre profil.");
+    } finally {
+      setIsLoadingUser(false);
+    }
+  };
+
+  // Récupère le profil lorsque la session change
+  useEffect(() => {
+    fetchUser();
+  }, [token, userId]);
+
+  // Partage les informations et les fonctions avec les composants enfants
   return (
-    <SessionContext.Provider value={{ signIn, signOut, token, userId }}>
+    <SessionContext.Provider
+      value={{
+        signIn,
+        signOut,
+        token,
+        userId,
+        user,
+        isLoadingUser,
+        userError,
+        fetchUser,
+        isRestoringSession,
+      }}
+    >
       {children}
     </SessionContext.Provider>
   );
