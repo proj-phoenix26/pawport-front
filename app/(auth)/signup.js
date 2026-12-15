@@ -10,10 +10,13 @@ import {
   Platform,
 } from "react-native";
 import { useState, useContext } from "react";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import FontAwesome from "@react-native-vector-icons/fontawesome";
 import axios from "axios";
 import { SessionContext } from "../../context/SessionContext";
 import { Link } from "expo-router";
+import { buildUrl, getApiBaseUrl } from "../../helpers/urlHelper";
+
+const API_URL = getApiBaseUrl();
 
 const Signup = () => {
   const { signIn } = useContext(SessionContext);
@@ -21,25 +24,37 @@ const Signup = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSignupPress = async () => {
-    if (!email || !password || !firstName) {
-      setErrorMessage("Please fill all fields");
+    if (!email || !password || !firstName || !lastName) {
+      setErrorMessage("Tous les champs sont obligatoires");
+      return;
+    }
+    if (password.length < 8) {
+      setErrorMessage("Le mot de passe doit contenir au moins 8 caractères.");
+      return;
     }
     try {
       setIsLoading(true);
       setErrorMessage("");
 
-      const { data } = await axios.post(`${API_URL}/user/signup`, {
+      const { data } = await axios.post(buildUrl(API_URL, "user/signup"), {
         firstName,
+        lastName,
         email,
         password,
       });
-      await signIn(data.token, String(data._id));
+      await signIn(data.token.value, String(data._id));
     } catch (error) {
-      setErrorMessage(error.response?.data?.error);
+      setErrorMessage(
+        error.response?.data?.error ||
+          "L'inscription n'a pas pu aboutir, merci de réessayer.",
+      );
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -77,11 +92,19 @@ const Signup = () => {
           <TextInput
             style={styles.input}
             placeholder=""
-            autoCapitalize="none"
             onChangeText={(text) => {
               setFirstName(text);
             }}
             value={firstName}
+          />
+          <Text style={styles.inputText}>Nom</Text>
+          <TextInput
+            style={styles.input}
+            placeholder=""
+            onChangeText={(text) => {
+              setLastName(text);
+            }}
+            value={lastName}
           />
           <Text style={styles.inputText}>Adresse e-mail</Text>
           <TextInput
@@ -105,7 +128,13 @@ const Signup = () => {
             }}
             value={password}
           />
-          <Text style={styles.caracterText}>Au moins 8 caractères.</Text>
+          <Text style={styles.caracterText}>
+            Le mot de passe doit respecter les conditions suivantes :{"\n"}•
+            Entre 12 et 64 caractères
+            {"\n"}• Au moins une majuscule
+            {"\n"}• Au moins un chiffre
+            {"\n"}• Au moins un caractère spécial
+          </Text>
           {errorMessage ? (
             <Text style={styles.errorText}>{errorMessage}</Text>
           ) : null}
@@ -159,7 +188,6 @@ const styles = StyleSheet.create({
   },
   loginButtons: {
     height: 35,
-    textAlign: "center",
     backgroundColor: "#EDF2E8",
     borderRadius: 10,
     gap: 10,
@@ -197,7 +225,7 @@ const styles = StyleSheet.create({
   inputText: {
     color: "#1E3A31",
     fontSize: 15,
-    fontWeight: 500,
+    fontWeight: "500",
     marginBottom: 10,
   },
   welcomeText: { color: "#617369", fontSize: 14, marginBottom: 25 },
