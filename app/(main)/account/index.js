@@ -48,7 +48,7 @@ const Account = () => {
       setIsAccountActionRunning(true);
 
       // Invalide le token dans la base de données
-      await axios.post(buildUrl(API_URL, "user/logout"), {
+      await axios.post(buildUrl(API_URL, "user/logout"), null, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -118,7 +118,7 @@ const Account = () => {
           return;
         }
 
-        const response = await axios.get(`${API_URL}/animals`, {
+        const response = await axios.get(buildUrl(API_URL, "animals"), {
           headers: {
             Authorization: `Bearer ${token}`,
           },
