@@ -70,7 +70,7 @@ const Login = () => {
             <Text style={styles.loginButtonsText}>Connexion</Text>
           </TouchableOpacity>
           <Link href="/signup" asChild>
-            <TouchableOpacity>
+            <TouchableOpacity style={styles.isDisabled}>
               <Text style={styles.loginButtonsText}>Inscription</Text>
             </TouchableOpacity>
           </Link>
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   loginButtons: {
-    height: 35,
+    padding: 5,
     backgroundColor: "#EDF2E8",
     borderRadius: 10,
     flexDirection: "row",
@@ -166,10 +166,19 @@ const styles = StyleSheet.create({
   tabActive: {
     backgroundColor: "#ffffff",
     borderRadius: 8,
-    height: 35,
     padding: 10,
+    width: "50%",
+    borderWidth: 0.5,
+    borderColor: "#87998C",
+  },
+  isDisabled: {
+    backgroundColor: "#EDF2E8",
+    borderRadius: 8,
+    padding: 10,
+    width: "50%",
   },
   loginButtonsText: {
+    textAlign: "center",
     fontWeight: "bold",
     fontSize: 14,
   },
