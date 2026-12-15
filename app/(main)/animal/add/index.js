@@ -8,10 +8,12 @@ import {
   Platform,
   ScrollView,
   Image,
+  Pressable,
 } from "react-native";
+import { Feather } from "@react-native-vector-icons/feather";
 import { SessionContext } from "../../../../context/SessionContext";
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { getApiBaseUrl } from "../../../../helpers/urlHelper";
 
@@ -19,6 +21,7 @@ const API_URL = getApiBaseUrl();
 
 const AddAnimal = () => {
   const router = useRouter();
+  const { from } = useLocalSearchParams();
   const { user, token } = useContext(SessionContext);
 
   const [name, setName] = useState("");
@@ -134,10 +137,18 @@ const AddAnimal = () => {
   return (
     <ScrollView
       contentContainerStyle={styles.container}
+      showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
       <Text style={styles.user}>{user.firstName} / Espace propriétaire</Text>
-      <Text style={styles.title}>Ajouter un animal</Text>
+      <View style={styles.pageHeader}>
+        {from === "animal" && (
+          <Pressable onPress={() => router.back()}>
+            <Feather name="arrow-left" size={24} color="#193e32" />
+          </Pressable>
+        )}
+        <Text style={styles.title}>Ajouter un animal</Text>
+      </View>
 
       <View style={styles.globalContainer}>
         <Text style={styles.information}>
@@ -258,7 +269,7 @@ const AddAnimal = () => {
           </>
         )}
 
-        <Text style={styles.label}>Poids ( facultatif ) </Text>
+        <Text style={styles.label}>Poids (facultatif) </Text>
 
         {error("weight")}
 
@@ -269,13 +280,13 @@ const AddAnimal = () => {
           keyboardType="decimal-pad"
         />
 
-        <Text style={styles.label}>Race ( facultatif ) </Text>
+        <Text style={styles.label}>Race (facultatif) </Text>
 
         {error("breed")}
 
         <TextInput style={styles.input} value={breed} onChangeText={setBreed} />
 
-        <Text style={styles.label}>Numéro de puce ( facultatif )</Text>
+        <Text style={styles.label}>Numéro de puce (facultatif)</Text>
 
         {error("microchipNumber")}
 
@@ -340,11 +351,15 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderColor: "#E5E5E5",
   },
+  pageHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
   title: {
-    fontSize: 30,
-    fontWeight: "bold",
+    fontSize: 26,
+    fontWeight: "700",
     color: "#1B3F32",
-    marginBottom: 15,
   },
   user: {
     color: "#53665A",

@@ -1,5 +1,6 @@
-import { StatusBar } from "expo-status-bar";
 import {
+  Animated,
+  Easing,
   StyleSheet,
   Text,
   View,
@@ -10,7 +11,7 @@ import {
   ScrollView,
 } from "react-native";
 import axios from "axios";
-import { useState, useCallback, useContext } from "react";
+import { useCallback, useContext, useRef, useState } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import { FontAwesome } from "@react-native-vector-icons/fontawesome";
 import { Feather } from "@react-native-vector-icons/feather";
@@ -52,12 +53,43 @@ const HomeIndex = () => {
     }
   };
 
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  useFocusEffect(
+    useCallback(() => {
+      fadeAnim.setValue(0);
+
+      const animation = Animated.loop(
+        Animated.sequence([
+          Animated.timing(fadeAnim, {
+            toValue: 1,
+            duration: 800,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+          Animated.timing(fadeAnim, {
+            toValue: 0,
+            duration: 800,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+        ]),
+      );
+
+      animation.start();
+
+      return () => {
+        animation.stop();
+        fadeAnim.setValue(0);
+      };
+    }, [fadeAnim]),
+  );
+
   // Actualise les données lorsque l'utilisateur revient sur Home
   useFocusEffect(
     useCallback(() => {
       if (isRestoringSession) return;
-
       if (token) {
+        setIsHomeLoading(true);
         fetchData();
       } else {
         setIsHomeLoading(false);
@@ -81,9 +113,9 @@ const HomeIndex = () => {
 
   if (isRestoringSession || isHomeLoading) {
     return (
-      <View style={styles.loading}>
+      <Animated.View style={[styles.loading, { opacity: fadeAnim }]}>
         <FontAwesome name="paw" size={40} color="#1B3F32" />
-      </View>
+      </Animated.View>
     );
   }
 
@@ -234,7 +266,6 @@ const HomeIndex = () => {
           </View>
           <Text>→</Text>
         </TouchableOpacity>
-        <StatusBar style="auto" />
       </View>
     </ScrollView>
   );

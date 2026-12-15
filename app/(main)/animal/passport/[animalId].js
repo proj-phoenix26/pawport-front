@@ -1,4 +1,6 @@
 import {
+  Animated,
+  Easing,
   View,
   Text,
   StyleSheet,
@@ -6,9 +8,10 @@ import {
   TouchableOpacity,
   Image,
   Alert,
+  Pressable,
 } from "react-native";
 import { useLocalSearchParams, useFocusEffect, router } from "expo-router";
-import { useState, useCallback, useContext } from "react";
+import { useCallback, useContext, useRef, useState } from "react";
 import axios from "axios";
 import { SessionContext } from "../../../../context/SessionContext";
 import { buildUrl, getApiBaseUrl } from "../../../../helpers/urlHelper";
@@ -30,7 +33,7 @@ const archiveReasons = {
 
 const AnimalPassport = () => {
   // Récupération de l'identifiant de l'animal depuis la route dynamique
-  const { animalId } = useLocalSearchParams();
+  const { animalId, from } = useLocalSearchParams();
 
   // Récupération du token de l'utilisateur connecté
   const { token } = useContext(SessionContext);
@@ -47,6 +50,37 @@ const AnimalPassport = () => {
   // Gestion de la requête d'archivage
   const [isArchiving, setIsArchiving] = useState(false);
   const [archiveError, setArchiveError] = useState("");
+
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  useFocusEffect(
+    useCallback(() => {
+      fadeAnim.setValue(0);
+
+      const animation = Animated.loop(
+        Animated.sequence([
+          Animated.timing(fadeAnim, {
+            toValue: 1,
+            duration: 800,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+          Animated.timing(fadeAnim, {
+            toValue: 0,
+            duration: 800,
+            easing: Easing.inOut(Easing.ease),
+            useNativeDriver: true,
+          }),
+        ]),
+      );
+
+      animation.start();
+
+      return () => {
+        animation.stop();
+        fadeAnim.setValue(0);
+      };
+    }, [fadeAnim]),
+  );
 
   // RÉCUPÉRATION DU PASSEPORT
   // useFocusEffect actualise les données chaque fois que
@@ -173,9 +207,9 @@ const AnimalPassport = () => {
   // Retour anticipé : affiche uniquement la patte pendant le chargement
   if (isLoading) {
     return (
-      <View style={styles.loading}>
+      <Animated.View style={[styles.loading, { opacity: fadeAnim }]}>
         <FontAwesome name="paw" size={40} color="#1B3F32" />
-      </View>
+      </Animated.View>
     );
   }
 
@@ -229,7 +263,14 @@ const AnimalPassport = () => {
     >
       <Text style={styles.subtitle}>{animal.name} / Espace propriétaire</Text>
 
-      <Text style={styles.title}>Passeport</Text>
+      <View style={styles.pageHeader}>
+        {from === "animal" && (
+          <Pressable onPress={() => router.back()}>
+            <Feather name="arrow-left" size={24} color="#193e32" />
+          </Pressable>
+        )}
+        <Text style={styles.title}>Passeport</Text>
+      </View>
 
       <View style={styles.card}>
         {/* PRÉSENTATION DE L'ANIMAL */}
@@ -478,8 +519,8 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   title: {
-    fontSize: 32,
-    color: "#193e32",
+    fontSize: 26,
+    color: "#1B3F32",
     fontWeight: "700",
   },
 
@@ -640,5 +681,11 @@ const styles = StyleSheet.create({
     color: "#b42318",
     fontSize: 15,
     textAlign: "center",
+  },
+
+  pageHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
   },
 });
