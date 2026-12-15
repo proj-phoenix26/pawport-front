@@ -47,7 +47,6 @@ export const buildUrl = (baseUrl, route = "", params = {}) => {
   // Retourne l'URL complète sous forme de chaîne.
   return url.toString();
 };
-
 export const getApiBaseUrl = () => {
   return Platform.OS === "ios"
     ? process.env.EXPO_PUBLIC_IOS_API_URL
