@@ -10,12 +10,13 @@ import {
   ScrollView,
 } from "react-native";
 import axios from "axios";
-import { useState, useEffect, useContext } from "react";
+import { useState, useCallback, useContext } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import { FontAwesome } from "@react-native-vector-icons/fontawesome";
 import { Feather } from "@react-native-vector-icons/feather";
 import { SessionContext } from "../../../context/SessionContext";
 import { buildUrl, getApiBaseUrl } from "../../../helpers/urlHelper";
+import { router, useFocusEffect } from "expo-router";
 
 // URL du backend Pawport
 const API_URL = getApiBaseUrl();
