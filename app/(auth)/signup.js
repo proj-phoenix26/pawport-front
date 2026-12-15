@@ -6,8 +6,10 @@ import {
   View,
   TextInput,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
-import { useState, useContext, useEffect } from "react";
+import { useState, useContext } from "react";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import axios from "axios";
 import { SessionContext } from "../../context/SessionContext";
@@ -20,9 +22,9 @@ const Signup = () => {
   const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const [isLoading, setisLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleLoginPress = async () => {
+  const handleSignupPress = async () => {
     if (!email || !password || !firstName) {
       setErrorMessage("Please fill all fields");
     }
@@ -30,12 +32,12 @@ const Signup = () => {
       setIsLoading(true);
       setErrorMessage("");
 
-      const { data } = await axios.post("http://localhost:3000//user/signup", {
+      const { data } = await axios.post(`${API_URL}/user/signup`, {
         firstName,
         email,
         password,
       });
-      await signIn(data.token, String(data.id));
+      await signIn(data.token, String(data._id));
     } catch (error) {
       setErrorMessage(error.response?.data?.error);
     }
@@ -58,11 +60,11 @@ const Signup = () => {
         <View style={styles.loginButtons}>
           <Link href="/login" asChild>
             <TouchableOpacity>
-              <Text>Connexion</Text>
+              <Text style={styles.loginButtonsText}>Connexion</Text>
             </TouchableOpacity>
           </Link>
-          <TouchableOpacity>
-            <Text>Inscription</Text>
+          <TouchableOpacity style={styles.tabActive}>
+            <Text style={styles.loginButtonsText}>Inscription</Text>
           </TouchableOpacity>
         </View>
         <View>
@@ -86,6 +88,7 @@ const Signup = () => {
             style={styles.input}
             placeholder="camille@example.com"
             autoCapitalize="none"
+            keyboardType="email-address"
             onChangeText={(text) => {
               setEmail(text);
             }}
@@ -106,7 +109,10 @@ const Signup = () => {
           {errorMessage ? (
             <Text style={styles.errorText}>{errorMessage}</Text>
           ) : null}
-          <TouchableOpacity style={styles.loginButton}>
+          <TouchableOpacity
+            style={styles.loginButton}
+            onPress={handleSignupPress}
+          >
             <Text style={styles.loginButtonText}>Créer mon compte</Text>
           </TouchableOpacity>
         </View>
@@ -158,8 +164,19 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     gap: 10,
     flexDirection: "row",
-    alignSelf: "flex-start",
+    alignItems: "center",
+    justifyContent: "space-around",
     marginBottom: 30,
+  },
+  tabActive: {
+    backgroundColor: "#ffffff",
+    borderRadius: 8,
+    height: 35,
+    padding: 10,
+  },
+  loginButtonsText: {
+    fontWeight: "bold",
+    fontSize: 14,
   },
   welcome: {
     color: "#18372E",

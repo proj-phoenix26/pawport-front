@@ -6,12 +6,17 @@ import {
   View,
   TextInput,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { useState, useContext } from "react";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { SessionContext } from "../../context/SessionContext";
 import axios from "axios";
 import { Link } from "expo-router";
+import { buildUrl, getApiBaseUrl } from "../../helpers/urlHelper";
+
+const API_URL = getApiBaseUrl();
 
 const Login = () => {
   const { signIn } = useContext(SessionContext);
@@ -30,14 +35,19 @@ const Login = () => {
       setIsLoading(true);
       setErrorMessage("");
 
-      const { data } = await axios.post("http://localhost:3000/user/signin", {
+      const { data } = await axios.post(buildUrl(API_URL, "user/signin"), {
         email,
         password,
       });
 
-      await signIn(data.token, String(data.id));
+      await signIn(String(data.token), String(data._id));
     } catch (error) {
-      setErrorMessage(error.response?.data?.error);
+      console.log("Erreur Axios :", error.message);
+      console.log("URL :", error.config?.url);
+      console.log("Réponse API :", error.response?.data);
+      setErrorMessage(
+        error.response?.data?.error || "Connexion impossible, réessayez.",
+      );
     } finally {
       setIsLoading(false);
     }
@@ -58,12 +68,12 @@ const Login = () => {
       </View>
       <View style={styles.insert}>
         <View style={styles.loginButtons}>
-          <TouchableOpacity>
-            <Text>Connexion</Text>
+          <TouchableOpacity style={styles.tabActive}>
+            <Text style={styles.loginButtonsText}>Connexion</Text>
           </TouchableOpacity>
           <Link href="/signup" asChild>
             <TouchableOpacity>
-              <Text>Inscription</Text>
+              <Text style={styles.loginButtonsText}>Inscription</Text>
             </TouchableOpacity>
           </Link>
         </View>
@@ -78,6 +88,7 @@ const Login = () => {
             style={styles.input}
             placeholder="camille@example.com"
             autoCapitalize="none"
+            keyboardType="email-address"
             onChangeText={(text) => {
               setEmail(text);
             }}
@@ -99,10 +110,10 @@ const Login = () => {
             <Text style={styles.errorText}>{errorMessage}</Text>
           ) : null}
           <TouchableOpacity
-            style={styles.logInButton}
+            style={styles.loginButton}
             onPress={handleLoginPress}
           >
-            <Text style={styles.logInButtonText}>Se connecter</Text>
+            <Text style={styles.loginButtonText}>Se connecter</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -117,8 +128,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F6F7F2",
-    backgroundColor: "#F6F7F2",
     alignItems: "center",
+    justifyContent: "center",
   },
   header: {
     flexDirection: "row",
@@ -131,6 +142,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     height: 32,
     width: 32,
+    alignItems: "center",
+    justifyContent: "center",
   },
   brand: {
     fontSize: 20,
@@ -148,10 +161,20 @@ const styles = StyleSheet.create({
     height: 35,
     backgroundColor: "#EDF2E8",
     borderRadius: 10,
-    gap: 10,
     flexDirection: "row",
-    alignSelf: "flex-start",
+    alignItems: "center",
+    justifyContent: "space-around",
     marginBottom: 30,
+  },
+  tabActive: {
+    backgroundColor: "#ffffff",
+    borderRadius: 8,
+    height: 35,
+    padding: 10,
+  },
+  loginButtonsText: {
+    fontWeight: "bold",
+    fontSize: 14,
   },
   welcome: {
     color: "#18372E",
@@ -172,23 +195,22 @@ const styles = StyleSheet.create({
   inputText: {
     color: "#1E3A31",
     fontSize: 15,
-    fontWeight: 500,
+    fontWeight: "500",
     marginBottom: 10,
   },
   welcomeText: { color: "#617369", fontSize: 14, marginBottom: 25 },
   caracterText: { color: "#8A9B8E", fontSize: 15, marginBottom: 17 },
-  logInButton: {
+  loginButton: {
     backgroundColor: "#1A3E32",
     borderRadius: 10,
     height: 35,
     justifyContent: "center",
   },
-  logInButtonText: {
+  loginButtonText: {
     color: "#ffffff",
     fontSize: 14,
     fontWeight: "bold",
     textAlign: "center",
-    marginBottom: 15,
   },
   errorText: { color: "#B3261E", fontSize: 14, marginBottom: 12 },
 });
