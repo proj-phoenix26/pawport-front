@@ -151,15 +151,13 @@ const HomeIndex = () => {
                     <Text style={styles.text}>{animal.type} •</Text>
                     <Text style={styles.text}>{animal.breed}</Text>
                   </View>
-                  <TouchableOpacity style={styles.passportButton}>
-                    <Text
-                      style={styles.passportText}
-                      onPress={() =>
-                        router.push(`/animal/passport/${animal._id}`)
-                      }
-                    >
-                      Voir le passeport →
-                    </Text>
+                  <TouchableOpacity
+                    style={styles.passportButton}
+                    onPress={() =>
+                      router.push(`/animal/passport/${animal._id}`)
+                    }
+                  >
+                    <Text style={styles.passportText}>Voir le passeport →</Text>
                   </TouchableOpacity>
                 </View>
                 <View style={styles.picture}>
