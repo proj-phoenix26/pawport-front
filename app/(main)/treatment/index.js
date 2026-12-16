@@ -9,8 +9,13 @@ import {
 } from "react-native";
 import { Picker } from "@react-native-picker/picker";
 import axios from "axios";
-import { Link, router, useLocalSearchParams } from "expo-router";
-import { useState, useContext, useEffect } from "react";
+import {
+  Link,
+  router,
+  useFocusEffect,
+  useLocalSearchParams,
+} from "expo-router";
+import { useState, useContext, useCallback, useEffect } from "react";
 import { buildUrl, getApiBaseUrl } from "../../../helpers/urlHelper";
 import { SessionContext } from "../../../context/SessionContext";
 
@@ -54,30 +59,35 @@ const TreatmentIndex = () => {
     fetchAnimals();
   }, [token, animalId]);
 
-  useEffect(() => {
-    if (!selectedAnimal) return;
-    const fetchTreatments = async () => {
-      try {
-        setIsLoadingTreatments(true);
-        setErrorMessage("");
+  useFocusEffect(
+    useCallback(() => {
+      if (!selectedAnimal) return;
 
-        const response = await axios.get(
-          buildUrl(API_URL, `treatments/${selectedAnimal._id}`),
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
+      const fetchTreatments = async () => {
+        try {
+          setIsLoadingTreatments(true);
+          setErrorMessage("");
+
+          const response = await axios.get(
+            buildUrl(API_URL, `treatments/${selectedAnimal._id}`),
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
             },
-          },
-        );
-        setTreatments(response.data);
-      } catch (error) {
-        setErrorMessage("Impossible de récupérer les soins.");
-      } finally {
-        setIsLoadingTreatments(false);
-      }
-    };
-    fetchTreatments();
-  }, [selectedAnimal, token]);
+          );
+
+          setTreatments(response.data);
+        } catch (error) {
+          setErrorMessage("Impossible de récupérer les soins.");
+        } finally {
+          setIsLoadingTreatments(false);
+        }
+      };
+
+      fetchTreatments();
+    }, [selectedAnimal, token]),
+  );
 
   if (isLoadingAnimals) {
     return (
@@ -86,6 +96,16 @@ const TreatmentIndex = () => {
       </View>
     );
   }
+
+  const openTreatment = () => {
+    router.push({
+      pathname: "/treatment/add",
+      params: {
+        animalId: selectedAnimal._id,
+        animalName: selectedAnimal.name,
+      },
+    });
+  };
 
   if (animals.length === 0) {
     return (
@@ -127,7 +147,9 @@ const TreatmentIndex = () => {
             style={styles.addButton}
             onPress={() => router.push("/treatment/add")}
           >
-            <Text style={styles.add}>+ Ajouter un soin</Text>
+            <TouchableOpacity style={styles.addButton} onPress={openTreatment}>
+              <Text style={styles.add}>+ Ajouter un soin</Text>
+            </TouchableOpacity>
           </TouchableOpacity>
           <Link href="/reminder" asChild>
             <TouchableOpacity>
@@ -157,9 +179,17 @@ const TreatmentIndex = () => {
                   year: "numeric",
                 })}
               </Text>
-              {treatment.reminderRef && (
+              {treatment.reminderDate && (
                 <Text style={styles.treatmentReminder}>
-                  {treatment.reminderRef}
+                  Rappel prévu le{" "}
+                  {new Date(treatment.reminderDate).toLocaleDateString(
+                    "fr-FR",
+                    {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    },
+                  )}
                 </Text>
               )}
             </View>
@@ -212,17 +242,18 @@ const styles = StyleSheet.create({
   },
   historyText: { color: "#617369", fontSize: 14, marginBottom: 15 },
   redirectionButtons: {
+    alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-around",
     marginBottom: 30,
   },
   addButton: {
-    height: 35,
     backgroundColor: "#193E32",
     borderRadius: 10,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 15,
+    paddingVertical: 5,
   },
   add: {
     color: "#ffffff",
