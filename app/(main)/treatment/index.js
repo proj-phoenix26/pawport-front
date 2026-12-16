@@ -1,48 +1,121 @@
 import { StatusBar } from "expo-status-bar";
 import {
-  Pressable,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
+  ActivityIndicator,
+  ScrollView,
 } from "react-native";
+import { Picker } from "@react-native-picker/picker";
 import axios from "axios";
 import { Link } from "expo-router";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useState, useContext, useEffect } from "react";
+import { buildUrl, getApiBaseUrl } from "../../../helpers/urlHelper";
+import { SessionContext } from "../../../context/SessionContext";
+
+const API_URL = getApiBaseUrl();
 
 const TreatmentIndex = () => {
-  const [isLoading, setIsLoading] = useState(false);
-  const [data, setData] = useState({});
+  const { token, user } = useContext(SessionContext);
 
-  const fetchData = async () => {
-    setIsLoading(true);
-    try {
-      const response = await axios.get(
-        buildUrl(API_URL, `/treatments/${animalId}`, {
+  const [animals, setAnimals] = useState([]);
+  const [selectedAnimal, setSelectedAnimal] = useState(null);
+  const [treatments, setTreatments] = useState([]);
+  const [isLoadingAnimals, setIsLoadingAnimals] = useState(true);
+  const [isLoadingTreatments, setIsLoadingTreatments] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    const fetchAnimals = async () => {
+      try {
+        setErrorMessage("");
+
+        const response = await axios.get(buildUrl(API_URL, "animals"), {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }),
-      );
-      setData(response.data);
-    } catch (error) {
-      console.error("Error fetching treatment data:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+        });
+        const list = response.data.animalsData ?? [];
+        setAnimals(list);
+        if (list.length > 0) {
+          setSelectedAnimal(list[0]);
+        }
+      } catch (error) {
+        setErrorMessage("Impossible de récupérer les animaux.");
+      } finally {
+        setIsLoadingAnimals(false);
+      }
+    };
+    fetchAnimals();
+  }, [token]);
 
+  useEffect(() => {
+    if (!selectedAnimal) return;
+    const fetchTreatments = async () => {
+      try {
+        setIsLoadingTreatments(true);
+        setErrorMessage("");
+
+        const response = await axios.get(
+          buildUrl(API_URL, `treatments/${selectedAnimal._id}`),
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        );
+        setTreatments(response.data);
+      } catch (error) {
+        setErrorMessage("Impossible de récupérer les soins.");
+      } finally {
+        setIsLoadingTreatments(false);
+      }
+    };
+    fetchTreatments();
+  }, [selectedAnimal, token]);
+
+  if (isLoadingAnimals) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator />
+      </View>
+    );
+  }
+
+  if (animals.length === 0) {
+    return (
+      <View style={styles.container}>
+        <Text>
+          Tu n'as pas encore d'animal. Ajoutes-en un pour suivre ses soins.
+        </Text>
+      </View>
+    );
+  }
   return (
-    <View style={styles.container}>
-      <Text style={styles.user}> user.firstName / Espace propriétaire</Text>
+    <ScrollView contentContainerStyle={styles.container}>
+      <Text style={styles.user}>{user?.firstName} / Espace propriétaire</Text>
       <Text style={styles.title}>Carnet de santé</Text>
       <View style={styles.insert}>
         <Text style={styles.animal}>Animal concerné</Text>
-        <Pressable>
-          <Text>animal.name . animal.speciesRef</Text>
-        </Pressable>
-        <Text style={styles.history}>Historique de santé de animal.name</Text>
+        <Picker
+          selectedValue={selectedAnimal?._id}
+          onValueChange={(id) =>
+            setSelectedAnimal(animals.find((animal) => animal._id === id))
+          }
+        >
+          {animals.map((animal) => (
+            <Picker.Item
+              key={animal._id}
+              label={`${animal.name} · (${animal.type})`}
+              value={animal._id}
+            />
+          ))}
+        </Picker>
+        <Text style={styles.history}>
+          Historique de santé de {selectedAnimal?.name}
+        </Text>
         <Text style={styles.historyText}>
           Retrouve les soins de cet animal, du plus récent au plus ancien.
         </Text>
@@ -59,14 +132,39 @@ const TreatmentIndex = () => {
             </TouchableOpacity>
           </Link>
         </View>
-        <View style={styles.treatment}>
-          <Text>Treatments.name</Text>
-          <Text>Treatments.date</Text>
-          {/* {treatments.reminderRef && <Text>Treatments.reminderRef</Text>} */}
-        </View>
+        {errorMessage ? (
+          <Text style={styles.errorText}>{errorMessage}</Text>
+        ) : null}
+
+        {isLoadingTreatments ? (
+          <ActivityIndicator />
+        ) : treatments.length === 0 ? (
+          <Text style={styles.historyText}>
+            Aucun soin enregistré pour le moment.
+          </Text>
+        ) : (
+          treatments.map((treatment, index) => (
+            <View key={treatment._id ?? index} style={styles.treatment}>
+              <Text style={styles.treatmentName}>{treatment.name}</Text>
+              <Text style={styles.treatmentDate}>
+                Effectué le{" "}
+                {new Date(treatment.date).toLocaleDateString("fr-FR", {
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </Text>
+              {treatment.reminderRef && (
+                <Text style={styles.treatmentReminder}>
+                  {treatment.reminderRef}
+                </Text>
+              )}
+            </View>
+          ))
+        )}
       </View>
       <StatusBar style="auto" />
-    </View>
+    </ScrollView>
   );
 };
 
@@ -74,10 +172,10 @@ export default TreatmentIndex;
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
     backgroundColor: "#F6F7F2",
-    alignItems: "center",
-    justifyContent: "center",
+    paddingHorizontal: 15,
+    paddingVertical: 20,
   },
   user: {
     fontSize: 15,
@@ -92,8 +190,6 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   insert: {
-    marginLeft: 15,
-    marginRight: 15,
     backgroundColor: "#ffffff",
     borderRadius: 15,
     padding: 20,
@@ -136,4 +232,23 @@ const styles = StyleSheet.create({
     fontSize: 15,
     textDecorationLine: "underline",
   },
+  treatment: {
+    borderBottomWidth: 2,
+    borderBottomColor: "#EBEEE9",
+    marginBottom: 15,
+  },
+  treatmentName: {
+    color: "#19372D",
+    fontSize: 16,
+    fontWeight: "bold",
+    marginBottom: 10,
+  },
+  treatmentDate: { color: "#86948D", fontSize: 14, marginBottom: 15 },
+  treatmentReminder: {
+    color: "#2E4940",
+    fontSize: 14,
+    fontWeight: "500",
+    marginBottom: 15,
+  },
+  errorText: { color: "#B3261E", fontSize: 14, marginBottom: 12 },
 });
