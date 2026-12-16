@@ -6,6 +6,13 @@ export const buildUrl = (baseUrl, route = "", params = {}) => {
     throw new Error("L'URL de base est requise.");
   }
 
+  if (!baseUrl.startsWith("http://") && !baseUrl.startsWith("https://")) {
+    baseUrl =
+      process.env.EXPO_PUBLIC_USE_EXTERNAL_API_URL.toLowerCase() === "true"
+        ? "https://" + baseUrl
+        : "http://" + baseUrl;
+  }
+
   // Crée un objet URL à partir de la base.
   // baseUrl doit inclure le protocole : https:// ou http://.
   const url = new URL(baseUrl);
@@ -28,7 +35,7 @@ export const buildUrl = (baseUrl, route = "", params = {}) => {
   url.pathname = joinedPath.startsWith("/") ? joinedPath : `/${joinedPath}`;
 
   // Ajoute les paramètres de requête, comme ?page=2.
-  for (const [key, value] of Object.values(params)) {
+  for (const [key, value] of Object.entries(params)) {
     // Ignore les paramètres sans valeur.
     if (value == null) continue;
 
@@ -49,6 +56,9 @@ export const buildUrl = (baseUrl, route = "", params = {}) => {
 };
 
 export const getApiBaseUrl = () => {
+  if (process.env.EXPO_PUBLIC_USE_EXTERNAL_API_URL.toLowerCase() === "true") {
+    return process.env.EXPO_PUBLIC_EXTERNAL_API_URL;
+  }
   return Platform.OS === "ios"
     ? process.env.EXPO_PUBLIC_IOS_API_URL
     : process.env.EXPO_PUBLIC_ANDROID_API_URL;
