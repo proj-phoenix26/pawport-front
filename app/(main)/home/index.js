@@ -25,6 +25,7 @@ const API_URL = getApiBaseUrl();
 const HomeIndex = () => {
   const [data, setData] = useState({});
   const [isHomeLoading, setIsHomeLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const { token, isRestoringSession, user } = useContext(SessionContext);
 
@@ -35,6 +36,10 @@ const HomeIndex = () => {
   const cardPadding = data.animalsData?.length > 1 ? 15 : 30;
 
   const fetchData = async () => {
+    // Réinitialise le chargement et le message d'erreur
+    setIsHomeLoading(true);
+    setErrorMessage("");
+
     try {
       const response = await axios.get(buildUrl(API_URL, "home"), {
         headers: {
@@ -48,6 +53,9 @@ const HomeIndex = () => {
         status: error.response?.status ?? null,
         message: error.response?.data?.message ?? error.message,
       });
+
+      // Informe l'utilisateur si les données sont indisponibles
+      setErrorMessage("Impossible de récupérer vos informations.");
     } finally {
       setIsHomeLoading(false);
     }
@@ -116,6 +124,24 @@ const HomeIndex = () => {
       <Animated.View style={[styles.loading, { opacity: fadeAnim }]}>
         <FontAwesome name="paw" size={40} color="#1B3F32" />
       </Animated.View>
+    );
+  }
+
+  // Affiche un message si les données de la Home sont indisponibles
+  if (errorMessage || !data.animalsData) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.date}>{displayDate}</Text>
+        <Text style={styles.title}>Bonjour, {user?.firstName} !</Text>
+
+        <Text style={styles.description}>
+          {errorMessage || "Impossible de récupérer vos informations."}
+        </Text>
+
+        <TouchableOpacity style={styles.button} onPress={fetchData}>
+          <Text style={styles.animal}>Réessayer</Text>
+        </TouchableOpacity>
+      </View>
     );
   }
 

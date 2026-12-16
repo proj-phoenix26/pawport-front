@@ -353,16 +353,19 @@ const Account = () => {
 
           {/* Suppression définitive du compte */}
           {/* À tester après correction de la route backend */}
-          <Pressable
-            style={styles.deleteButton}
-            onPress={confirmDeleteAccount}
-            // À réactiver après correction du backend
-            disabled={true}
-          >
-            <Feather name="trash-2" size={20} color="#b42318" />
+          {/* BUG017 - Masquage temporaire du bouton de suppression du compte */}
+          {/*
+<Pressable
+  style={styles.deleteButton}
+  onPress={confirmDeleteAccount}
+  // À réactiver après correction du backend
+  disabled={true}
+>
+  <Feather name="trash-2" size={20} color="#b42318" />
 
-            <Text style={styles.deleteButtonText}>Supprimer mon compte</Text>
-          </Pressable>
+  <Text style={styles.deleteButtonText}>Supprimer mon compte</Text>
+</Pressable>
+*/}
         </>
       )}
     </ScrollView>

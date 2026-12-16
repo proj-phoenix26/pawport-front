@@ -125,7 +125,13 @@ export const SessionContextProvider = ({ children }) => {
       setUser(response.data);
     } catch (error) {
       console.error("Erreur consultation du profil :", error.message);
-      setUserError("Impossible de récupérer votre profil.");
+
+      // Supprime la session si le token n'est plus valide
+      if (error.response?.status === 401) {
+        await signOut();
+      } else {
+        setUserError("Impossible de récupérer votre profil.");
+      }
     } finally {
       setIsLoadingUser(false);
     }
