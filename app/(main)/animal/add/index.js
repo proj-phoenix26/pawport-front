@@ -15,7 +15,8 @@ import { SessionContext } from "../../../../context/SessionContext";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
-import { getApiBaseUrl } from "../../../../helpers/urlHelper";
+import { buildUrl, getApiBaseUrl } from "../../../../helpers/urlHelper";
+import axios from "axios";
 
 const API_URL = getApiBaseUrl();
 
@@ -43,7 +44,7 @@ const AddAnimal = () => {
   useEffect(() => {
     const fetchSpecies = async () => {
       try {
-        const response = await fetch(`${API_URL}/species`);
+        const response = await fetch(buildUrl(API_URL, "species"));
         const data = await response.json();
 
         if (data.result) {
@@ -92,35 +93,53 @@ const AddAnimal = () => {
         formData.append("microchipNumber", microchipNumber);
       }
 
+      // Ajoute le poids uniquement si le champ est renseigné
       if (weight !== "") {
-        formData.append("weight", Number(weight));
+        // Remplace la virgule par un point avant la conversion en nombre
+        formData.append("weight", Number(weight.replace(",", ".")));
       }
 
+      // Ajoute la photo de l'animal au FormData si elle a été sélectionnée
       if (picture) {
-        const response = await fetch(picture.uri);
-        const blob = await response.blob();
+        // Récupère l'extension du fichier depuis son URI
+        const extension = picture.uri.split(".").pop().toLowerCase();
 
-        formData.append("picture", blob, "animal.jpg");
+        // Transmet directement le fichier depuis son emplacement sur le téléphone
+        formData.append("picture", {
+          uri: picture.uri,
+
+          // Utilise le nom d'origine ou génère un nom par défaut
+          name: picture.fileName || `animal.${extension}`,
+
+          // Utilise le type MIME d'origine ou le détermine selon l'extension
+          type:
+            picture.mimeType ||
+            (extension === "jpg" ? "image/jpeg" : `image/${extension}`),
+        });
       }
 
-      const response = await fetch(`${API_URL}/animal/add`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
+      // Envoie les informations et la photo au backend
+      const response = await axios.post(
+        buildUrl(API_URL, "animal/add"),
+        formData,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "multipart/form-data",
+          },
         },
-        body: formData,
-      });
+      );
 
-      const data = await response.json();
-
-      if (response.ok) {
-        router.back();
-      } else {
-        console.log("Erreurs reçues :", data.errors);
-        setErrors(data.errors || {});
-      }
+      // Retourne à l'écran précédent après la création
+      router.back();
     } catch (error) {
-      console.log("Erreur ajout animal :", error);
+      // Récupère les erreurs de validation retournées par le backend
+      console.log(
+        "Erreur ajout animal :",
+        error.response?.data || error.message,
+      );
+
+      setErrors(error.response?.data?.errors || {});
     }
   };
 
@@ -254,18 +273,28 @@ const AddAnimal = () => {
               display={Platform.OS === "ios" ? "inline" : "calendar"}
               maximumDate={new Date()}
               onValueChange={(event, selectedDate) => {
+                // Ferme automatiquement le calendrier sur Android
+                if (Platform.OS === "android") {
+                  setShowDatePicker(false);
+                }
+
+                // Enregistre la date sélectionnée
                 if (selectedDate) {
                   setDateOfBirth(selectedDate);
                 }
               }}
+              onDismiss={() => setShowDatePicker(false)}
             />
 
-            <TouchableOpacity
-              style={styles.validateButton}
-              onPress={() => setShowDatePicker(false)}
-            >
-              <Text style={styles.validateButtonText}>Valider la date</Text>
-            </TouchableOpacity>
+            {/* Affiche le bouton de validation uniquement sur iOS */}
+            {Platform.OS === "ios" && (
+              <TouchableOpacity
+                style={styles.validateButton}
+                onPress={() => setShowDatePicker(false)}
+              >
+                <Text style={styles.validateButtonText}>Valider la date</Text>
+              </TouchableOpacity>
+            )}
           </>
         )}
 
