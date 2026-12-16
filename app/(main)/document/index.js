@@ -134,6 +134,28 @@ const Document = () => {
       return;
     }
 
+    // Vérification doublon
+    const alreadyExists = documents.some(
+      (document) => document.name === selectedFile.name,
+    );
+
+    if (alreadyExists) {
+      Alert.alert(
+        "Fichier déjà existant",
+        "Un document portant ce nom existe déjà pour cet animal.",
+        [
+          {
+            text: "Recommencer",
+            onPress: () => {
+              setSelectedFile(null);
+              setDocumentName("");
+            },
+          },
+        ],
+      );
+      return;
+    }
+
     const formData = new FormData();
     formData.append("document", {
       uri: selectedFile.uri,
@@ -161,6 +183,7 @@ const Document = () => {
 
       setSelectedFile(null);
       setDocumentName("");
+      setShowFileOptions(false);
     } catch (error) {
       console.error("Erreur upload :", error.response?.data || error.message);
     }
