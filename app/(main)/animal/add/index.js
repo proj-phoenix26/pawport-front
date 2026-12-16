@@ -136,7 +136,7 @@ const AddAnimal = () => {
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
     >
-      <Text> {user.firstName} / Espace propriétaire</Text>
+      <Text style={styles.user}>{user.firstName} / Espace propriétaire</Text>
       <Text style={styles.title}>Ajouter un animal</Text>
 
       <View style={styles.globalContainer}>
@@ -345,6 +345,9 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#1B3F32",
     marginBottom: 15,
+  },
+  user: {
+    color: "#53665A",
   },
   input: {
     borderWidth: 1,

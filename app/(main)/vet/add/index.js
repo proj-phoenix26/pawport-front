@@ -159,6 +159,7 @@ export default function AddVetScreen() {
                 >
                   {animal.name}
                 </Text>
+
                 <Text
                   style={{
                     color:
