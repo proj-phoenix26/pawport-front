@@ -52,7 +52,7 @@ const TreatmentIndex = () => {
       }
     };
     fetchAnimals();
-  }, [token]);
+  }, [token, animalId]);
 
   useEffect(() => {
     if (!selectedAnimal) return;
