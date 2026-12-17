@@ -14,6 +14,7 @@ import { SessionContext } from "../../../../context/SessionContext";
 import { buildUrl, getApiBaseUrl } from "../../../../helpers/urlHelper";
 import { useLocalSearchParams, router } from "expo-router";
 import axios from "axios";
+import * as Notifications from "expo-notifications";
 
 const API_URL = getApiBaseUrl();
 
@@ -66,6 +67,31 @@ const TreatmentAdd = () => {
           },
         },
       );
+
+      // Notification locale
+      if (addReminder) {
+        const { status } = await Notifications.requestPermissionsAsync();
+
+        if (status !== "granted") {
+          Alert.alert(
+            "Notifications désactivées",
+            "Autorisez les notifications pour recevoir vos rappels.",
+          );
+          return;
+        }
+
+        await Notifications.scheduleNotificationAsync({
+          content: {
+            title: `Rappel pour ${animalName}`,
+            body: `${name} - prévu le ${reminderDate.toLocaleDateString("fr-FR")}`,
+            sound: true,
+          },
+          trigger: {
+            type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+            seconds: 5,
+          },
+        });
+      }
 
       // Affiche un message de confirmation si le soin a bien été ajouté
       Alert.alert("Succès", "Le soin a bien été ajouté !", [
