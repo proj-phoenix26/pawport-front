@@ -9,8 +9,7 @@ import {
 } from "react-native";
 import { Picker } from "@react-native-picker/picker";
 import axios from "axios";
-import { Link } from "expo-router";
-import { router } from "expo-router";
+import { Link, router, useLocalSearchParams } from "expo-router";
 import { useState, useContext, useEffect } from "react";
 import { buildUrl, getApiBaseUrl } from "../../../helpers/urlHelper";
 import { SessionContext } from "../../../context/SessionContext";
@@ -19,6 +18,7 @@ const API_URL = getApiBaseUrl();
 
 const TreatmentIndex = () => {
   const { token, user } = useContext(SessionContext);
+  const { animalId } = useLocalSearchParams();
 
   const [animals, setAnimals] = useState([]);
   const [selectedAnimal, setSelectedAnimal] = useState(null);
@@ -39,8 +39,11 @@ const TreatmentIndex = () => {
         });
         const list = response.data.animalsData ?? [];
         setAnimals(list);
-        if (list.length > 0) {
-          setSelectedAnimal(list[0]);
+
+        const initial =
+          list.find((animal) => animal._id === animalId) ?? list[0];
+        if (initial) {
+          setSelectedAnimal(initial);
         }
       } catch (error) {
         setErrorMessage("Impossible de récupérer les animaux.");
