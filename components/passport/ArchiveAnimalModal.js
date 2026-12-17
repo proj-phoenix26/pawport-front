@@ -1,4 +1,11 @@
-import { Modal, View, Text, Pressable, StyleSheet } from "react-native";
+import {
+  Modal,
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  PanResponder,
+} from "react-native";
 import { useState, useEffect } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Feather } from "@react-native-vector-icons/feather";
@@ -52,6 +59,17 @@ const ArchiveAnimalModal = ({
     }
   };
 
+  // Permet de fermer la modale en glissant vers le bas
+  const panResponder = PanResponder.create({
+    onStartShouldSetPanResponder: () => !isArchiving,
+
+    onPanResponderRelease: (event, gestureState) => {
+      if (gestureState.dy > 50) {
+        closeModal();
+      }
+    },
+  });
+
   // Le bouton de confirmation est désactivé si :
   // - aucun motif n'est sélectionné
   // - une requête d'archivage est déjà en cours
@@ -71,8 +89,10 @@ const ArchiveAnimalModal = ({
 
         {/* Ajoute la marge de sécurité en bas de l'écran */}
         <View style={[styles.container, { paddingBottom: 20 + insets.bottom }]}>
-          <View style={styles.indicator} />
-
+          {/* Zone permettant de fermer la modale par glissement */}
+          <View style={styles.indicatorZone} {...panResponder.panHandlers}>
+            <View style={styles.indicator} />
+          </View>
           {/* EN-TÊTE DE LA MODALE */}
           <View style={styles.header}>
             {/* Affiche le nom transmis par le passeport */}
@@ -186,13 +206,18 @@ const styles = StyleSheet.create({
     gap: 14,
   },
 
+  // Zone de détection du glissement
+  indicatorZone: {
+    paddingVertical: 10,
+    alignItems: "center",
+  },
+
   // Indicateur visuel en haut de la modale
   indicator: {
     width: 36,
     height: 4,
     backgroundColor: "#d3d9d4",
     borderRadius: 2,
-    alignSelf: "center",
   },
 
   // En-tête et titre
