@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
 } from "react-native";
 import { useState, useContext } from "react";
 import FontAwesome from "@react-native-vector-icons/fontawesome";
@@ -15,6 +16,7 @@ import { SessionContext } from "../../context/SessionContext";
 import axios from "axios";
 import { Link } from "expo-router";
 import { buildUrl, getApiBaseUrl } from "../../helpers/urlHelper";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const API_URL = getApiBaseUrl();
 
@@ -54,68 +56,72 @@ const Login = () => {
   return isLoading ? (
     <ActivityIndicator />
   ) : (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <View style={styles.header}>
-        <View style={styles.logo}>
-          <FontAwesome name="paw" size={20} color="#E3EFD7" />
-        </View>
-        <Text style={styles.brand}>Pawport</Text>
-      </View>
-      <View style={styles.insert}>
-        <View style={styles.loginButtons}>
-          <TouchableOpacity style={styles.tabActive}>
-            <Text style={styles.loginButtonsText}>Connexion</Text>
-          </TouchableOpacity>
-          <Link href="/signup" asChild>
-            <TouchableOpacity style={styles.isDisabled}>
-              <Text style={styles.loginButtonsText}>Inscription</Text>
-            </TouchableOpacity>
-          </Link>
-        </View>
-        <View>
-          <Text style={styles.welcome}>Bienvenue !</Text>
-          <Text style={styles.welcomeText}>
-            Retrouve les passeports, les soins et les rappels de tes compagnons
-            au même endroit.
-          </Text>
-          <Text style={styles.inputText}>Adresse e-mail</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="camille@example.com"
-            autoCapitalize="none"
-            keyboardType="email-address"
-            onChangeText={(text) => {
-              setEmail(text);
-            }}
-            value={email}
-          />
-          <Text style={styles.inputText}>Mot de passe</Text>
-          <TextInput
-            style={styles.input}
-            placeholder=""
-            autoCapitalize="none"
-            secureTextEntry={true}
-            onChangeText={(text) => {
-              setPassword(text);
-            }}
-            value={password}
-          />
-          {errorMessage ? (
-            <Text style={styles.errorText}>{errorMessage}</Text>
-          ) : null}
-          <TouchableOpacity
-            style={styles.loginButton}
-            onPress={handleLoginPress}
-          >
-            <Text style={styles.loginButtonText}>Se connecter</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-      <StatusBar style="auto" />
-    </KeyboardAvoidingView>
+    <SafeAreaView style={{ flexGrow: 1, backgroundColor: "#F6F7F2" }}>
+      <ScrollView>
+        <KeyboardAvoidingView
+          style={styles.container}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+        >
+          <View style={styles.header}>
+            <View style={styles.logo}>
+              <FontAwesome name="paw" size={20} color="#E3EFD7" />
+            </View>
+            <Text style={styles.brand}>Pawport</Text>
+          </View>
+          <View style={styles.insert}>
+            <View style={styles.loginButtons}>
+              <TouchableOpacity style={styles.tabActive}>
+                <Text style={styles.loginButtonsText}>Connexion</Text>
+              </TouchableOpacity>
+              <Link href="/signup" asChild>
+                <TouchableOpacity style={styles.isDisabled}>
+                  <Text style={styles.loginButtonsText}>Inscription</Text>
+                </TouchableOpacity>
+              </Link>
+            </View>
+            <View>
+              <Text style={styles.welcome}>Bienvenue !</Text>
+              <Text style={styles.welcomeText}>
+                Retrouve les passeports, les soins et les rappels de tes
+                compagnons au même endroit.
+              </Text>
+              <Text style={styles.inputText}>Adresse e-mail</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="camille@example.com"
+                autoCapitalize="none"
+                keyboardType="email-address"
+                onChangeText={(text) => {
+                  setEmail(text);
+                }}
+                value={email}
+              />
+              <Text style={styles.inputText}>Mot de passe</Text>
+              <TextInput
+                style={styles.input}
+                placeholder=""
+                autoCapitalize="none"
+                secureTextEntry={true}
+                onChangeText={(text) => {
+                  setPassword(text);
+                }}
+                value={password}
+              />
+              {errorMessage ? (
+                <Text style={styles.errorText}>{errorMessage}</Text>
+              ) : null}
+              <TouchableOpacity
+                style={styles.loginButton}
+                onPress={handleLoginPress}
+              >
+                <Text style={styles.loginButtonText}>Se connecter</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          <StatusBar style="auto" />
+        </KeyboardAvoidingView>
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
@@ -123,7 +129,6 @@ export default Login;
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     backgroundColor: "#F6F7F2",
     alignItems: "center",
     justifyContent: "center",
@@ -133,6 +138,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
     marginBottom: 20,
+    marginTop: 40,
   },
   logo: {
     backgroundColor: "#1A3E32",
@@ -193,7 +199,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FCFCF8",
     borderColor: "#87998C",
     borderStyle: "solid",
-    borderWidth: 1,
+    borderWidth: 0.5,
     borderRadius: 5,
     marginBottom: 15,
     paddingLeft: 10,

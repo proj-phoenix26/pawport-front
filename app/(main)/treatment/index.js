@@ -7,7 +7,6 @@ import {
   ActivityIndicator,
   ScrollView,
 } from "react-native";
-import { Picker } from "@react-native-picker/picker";
 import axios from "axios";
 import {
   Link,
@@ -27,6 +26,7 @@ const TreatmentIndex = () => {
 
   const [animals, setAnimals] = useState([]);
   const [selectedAnimal, setSelectedAnimal] = useState(null);
+  const [showAnimals, setShowAnimals] = useState(false);
   const [treatments, setTreatments] = useState([]);
   const [isLoadingAnimals, setIsLoadingAnimals] = useState(true);
   const [isLoadingTreatments, setIsLoadingTreatments] = useState(false);
@@ -45,14 +45,13 @@ const TreatmentIndex = () => {
             isArchived: false,
           },
         });
+
         const list = response.data.animalsData ?? [];
         setAnimals(list);
 
-        const initial =
-          list.find((animal) => animal._id === animalId) ?? list[0];
-        if (initial) {
-          setSelectedAnimal(initial);
-        }
+        // Présélectionne uniquement l'animal transmis depuis le passeport
+        const initial = list.find((animal) => animal._id === animalId);
+        setSelectedAnimal(initial ?? null);
       } catch (error) {
         setErrorMessage("Impossible de récupérer les animaux.");
       } finally {
@@ -119,86 +118,124 @@ const TreatmentIndex = () => {
       </View>
     );
   }
+
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.user}>{user?.firstName} / Espace propriétaire</Text>
       <Text style={styles.title}>Carnet de santé</Text>
+
       <View style={styles.insert}>
         <Text style={styles.animal}>Animal concerné</Text>
-        <Picker
-          selectedValue={selectedAnimal?._id}
-          onValueChange={(id) =>
-            setSelectedAnimal(animals.find((animal) => animal._id === id))
-          }
-        >
-          {animals.map((animal) => (
-            <Picker.Item
-              key={animal._id}
-              label={`${animal.name} · (${animal.type})`}
-              value={animal._id}
-            />
-          ))}
-        </Picker>
-        <Text style={styles.history}>
-          Historique de santé de {selectedAnimal?.name}
-        </Text>
-        <Text style={styles.historyText}>
-          Retrouve les soins de cet animal, du plus récent au plus ancien.
-        </Text>
-        <View style={styles.redirectionButtons}>
-          <TouchableOpacity
-            style={styles.addButton}
-            onPress={() => router.push("/treatment/add")}
-          >
-            <TouchableOpacity style={styles.addButton} onPress={openTreatment}>
-              <Text style={styles.add}>+ Ajouter un soin</Text>
-            </TouchableOpacity>
-          </TouchableOpacity>
-          <Link href="/reminder" asChild>
-            <TouchableOpacity>
-              <Text style={styles.reminder}>Voir les rappels</Text>
-            </TouchableOpacity>
-          </Link>
-        </View>
-        {errorMessage ? (
-          <Text style={styles.errorText}>{errorMessage}</Text>
-        ) : null}
 
-        {isLoadingTreatments ? (
-          <ActivityIndicator />
-        ) : treatments.length === 0 ? (
-          <Text style={styles.historyText}>
-            Aucun soin enregistré pour le moment.
+        <TouchableOpacity
+          style={styles.input}
+          onPress={() => setShowAnimals(!showAnimals)}
+        >
+          <Text>
+            {selectedAnimal
+              ? `${selectedAnimal.name} · (${selectedAnimal.type})`
+              : "Choisir un animal"}
           </Text>
-        ) : (
-          treatments.map((treatment, index) => (
-            <View key={treatment._id ?? index} style={styles.treatment}>
-              <Text style={styles.treatmentName}>{treatment.name}</Text>
-              <Text style={styles.treatmentDate}>
-                Effectué le{" "}
-                {new Date(treatment.date).toLocaleDateString("fr-FR", {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
+        </TouchableOpacity>
+
+        {showAnimals && (
+          <View style={styles.dropdown}>
+            <TouchableOpacity
+              style={styles.dropdownItem}
+              onPress={() => {
+                setSelectedAnimal(null);
+                setShowAnimals(false);
+              }}
+            >
+              <Text>Choisir un animal</Text>
+            </TouchableOpacity>
+
+            {animals.map((animal) => (
+              <TouchableOpacity
+                key={animal._id}
+                style={styles.dropdownItem}
+                onPress={() => {
+                  setSelectedAnimal(animal);
+                  setShowAnimals(false);
+                }}
+              >
+                <Text>
+                  {animal.name} · ({animal.type})
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+
+        {selectedAnimal && (
+          <>
+            <Text style={styles.history}>
+              Historique de santé de {selectedAnimal?.name}
+            </Text>
+
+            <Text style={styles.historyText}>
+              Retrouve les soins de cet animal, du plus récent au plus ancien.
+            </Text>
+
+            <View style={styles.redirectionButtons}>
+              <TouchableOpacity
+                style={styles.addButton}
+                onPress={openTreatment}
+              >
+                <Text style={styles.add}>+ Ajouter un soin</Text>
+              </TouchableOpacity>
+
+              <Link href="/reminder" asChild>
+                <TouchableOpacity>
+                  <Text style={styles.reminder}>Voir les rappels</Text>
+                </TouchableOpacity>
+              </Link>
+            </View>
+
+            {errorMessage ? (
+              <Text style={styles.errorText}>{errorMessage}</Text>
+            ) : null}
+
+            {isLoadingTreatments ? (
+              <ActivityIndicator />
+            ) : treatments.length === 0 ? (
+              <Text style={styles.historyText}>
+                Aucun soin enregistré pour le moment.
               </Text>
-              {treatment.reminderDate && (
-                <Text style={styles.treatmentReminder}>
-                  Rappel prévu le{" "}
-                  {new Date(treatment.reminderDate).toLocaleDateString(
-                    "fr-FR",
-                    {
+            ) : (
+              treatments.map((treatment, index) => (
+                <View key={treatment._id ?? index} style={styles.treatment}>
+                  <Text style={styles.treatmentName}>{treatment.name}</Text>
+
+                  <Text style={styles.treatmentDate}>
+                    Effectué le{" "}
+                    {new Date(treatment.date).toLocaleDateString("fr-FR", {
                       day: "numeric",
                       month: "long",
                       year: "numeric",
-                    },
+                    })}
+                  </Text>
+
+                  {treatment.reminderDate && (
+                    <Text style={styles.treatmentReminder}>
+                      Rappel prévu le{" "}
+                      {new Date(treatment.reminderDate).toLocaleDateString(
+                        "fr-FR",
+                        {
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                        },
+                      )}
+                    </Text>
                   )}
-                </Text>
-              )}
-            </View>
-          ))
+                </View>
+              ))
+            )}
+          </>
         )}
       </View>
+
       <StatusBar style="auto" />
     </ScrollView>
   );
@@ -243,7 +280,11 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     marginTop: 25,
   },
-  historyText: { color: "#617369", fontSize: 14, marginBottom: 15 },
+  historyText: {
+    color: "#617369",
+    fontSize: 14,
+    marginBottom: 15,
+  },
   redirectionButtons: {
     alignItems: "center",
     flexDirection: "row",
@@ -267,7 +308,11 @@ const styles = StyleSheet.create({
     color: "#465C54",
     fontWeight: "bold",
     fontSize: 15,
-    textDecorationLine: "underline",
+    textDecorationLine: "none",
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#193e32",
+    paddingBottom: 3,
+    alignSelf: "flex-start",
   },
   treatment: {
     borderBottomWidth: 2,
@@ -280,12 +325,37 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 10,
   },
-  treatmentDate: { color: "#86948D", fontSize: 14, marginBottom: 15 },
+  treatmentDate: {
+    color: "#86948D",
+    fontSize: 14,
+    marginBottom: 15,
+  },
   treatmentReminder: {
     color: "#2E4940",
     fontSize: 14,
     fontWeight: "500",
     marginBottom: 15,
   },
-  errorText: { color: "#B3261E", fontSize: 14, marginBottom: 12 },
+  errorText: {
+    color: "#B3261E",
+    fontSize: 14,
+    marginBottom: 12,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: "#cccccc",
+    borderRadius: 10,
+    padding: 15,
+  },
+  dropdown: {
+    borderWidth: 1,
+    borderColor: "#cccccc",
+    borderRadius: 10,
+    overflow: "hidden",
+  },
+  dropdownItem: {
+    padding: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: "#eeeeee",
+  },
 });

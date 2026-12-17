@@ -8,6 +8,7 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
 } from "react-native";
 import { useState, useContext } from "react";
 import FontAwesome from "@react-native-vector-icons/fontawesome";
@@ -15,6 +16,7 @@ import axios from "axios";
 import { SessionContext } from "../../context/SessionContext";
 import { Link } from "expo-router";
 import { buildUrl, getApiBaseUrl } from "../../helpers/urlHelper";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 const API_URL = getApiBaseUrl();
 
@@ -58,96 +60,113 @@ const Signup = () => {
     }
   };
 
+  // Test tout les cas de figure des prérequis
+  const hasValidLength = password.length >= 12 && password.length <= 64;
+  const hasUppercase = /[A-Z]/.test(password);
+  const hasNumber = /[0-9]/.test(password);
+  const hasSpecialChar = /[!@#$%^&*(),.?":;{}<>\-_+=]/.test(password);
+
   return isLoading ? (
     <ActivityIndicator />
   ) : (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <View style={styles.header}>
-        <View style={styles.logo}>
-          <FontAwesome name="paw" size={20} color="#E3EFD7" />
-        </View>
-        <Text style={styles.brand}>Pawport</Text>
-      </View>
-      <View style={styles.insert}>
-        <View style={styles.loginButtons}>
-          <Link href="/" asChild>
-            <TouchableOpacity style={styles.isDisabled}>
-              <Text style={styles.loginButtonsText}>Connexion</Text>
-            </TouchableOpacity>
-          </Link>
-          <TouchableOpacity style={styles.tabActive}>
-            <Text style={styles.loginButtonsText}>Inscription</Text>
-          </TouchableOpacity>
-        </View>
-        <View>
-          <Text style={styles.welcome}>Créer un compte</Text>
-          <Text style={styles.welcomeText}>
-            Retrouve les passeports, les soins et les rappels de tes compagnons
-            au même endroit.
-          </Text>
-          <Text style={styles.inputText}>Prénom</Text>
-          <TextInput
-            style={styles.input}
-            placeholder=""
-            onChangeText={(text) => {
-              setFirstName(text);
-            }}
-            value={firstName}
-          />
-          <Text style={styles.inputText}>Nom</Text>
-          <TextInput
-            style={styles.input}
-            placeholder=""
-            onChangeText={(text) => {
-              setLastName(text);
-            }}
-            value={lastName}
-          />
-          <Text style={styles.inputText}>Adresse e-mail</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="camille@example.com"
-            autoCapitalize="none"
-            keyboardType="email-address"
-            onChangeText={(text) => {
-              setEmail(text);
-            }}
-            value={email}
-          />
-          <Text style={styles.inputText}>Mot de passe</Text>
-          <TextInput
-            style={styles.input}
-            placeholder=""
-            autoCapitalize="none"
-            secureTextEntry={true}
-            onChangeText={(text) => {
-              setPassword(text);
-            }}
-            value={password}
-          />
-          <Text style={styles.caracterText}>
-            Le mot de passe doit respecter les conditions suivantes :{"\n"}•
-            Entre 12 et 64 caractères
-            {"\n"}• Au moins une majuscule
-            {"\n"}• Au moins un chiffre
-            {"\n"}• Au moins un caractère spécial
-          </Text>
-          {errorMessage ? (
-            <Text style={styles.errorText}>{errorMessage}</Text>
-          ) : null}
-          <TouchableOpacity
-            style={styles.loginButton}
-            onPress={handleSignupPress}
-          >
-            <Text style={styles.loginButtonText}>Créer mon compte</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-      <StatusBar style="auto" />
-    </KeyboardAvoidingView>
+    <SafeAreaView style={{ flexGrow: 1, backgroundColor: "#F6F7F2" }}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
+        <ScrollView contentContainerStyle={styles.container}>
+          <View style={styles.header}>
+            <View style={styles.logo}>
+              <FontAwesome name="paw" size={20} color="#E3EFD7" />
+            </View>
+            <Text style={styles.brand}>Pawport</Text>
+          </View>
+          <View style={styles.insert}>
+            <View style={styles.loginButtons}>
+              <Link href="/" asChild>
+                <TouchableOpacity style={styles.isDisabled}>
+                  <Text style={styles.loginButtonsText}>Connexion</Text>
+                </TouchableOpacity>
+              </Link>
+              <TouchableOpacity style={styles.tabActive}>
+                <Text style={styles.loginButtonsText}>Inscription</Text>
+              </TouchableOpacity>
+            </View>
+            <View>
+              <Text style={styles.welcome}>Créer un compte</Text>
+              <Text style={styles.welcomeText}>
+                Retrouve les passeports, les soins et les rappels de tes
+                compagnons au même endroit.
+              </Text>
+              <Text style={styles.inputText}>Prénom</Text>
+              <TextInput
+                style={styles.input}
+                placeholder=""
+                onChangeText={(text) => {
+                  setFirstName(text);
+                }}
+                value={firstName}
+              />
+              <Text style={styles.inputText}>Nom</Text>
+              <TextInput
+                style={styles.input}
+                placeholder=""
+                onChangeText={(text) => {
+                  setLastName(text);
+                }}
+                value={lastName}
+              />
+              <Text style={styles.inputText}>Adresse e-mail</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="camille@example.com"
+                autoCapitalize="none"
+                keyboardType="email-address"
+                onChangeText={(text) => {
+                  setEmail(text);
+                }}
+                value={email}
+              />
+              <Text style={styles.inputText}>Mot de passe</Text>
+              <TextInput
+                style={styles.input}
+                placeholder=""
+                autoCapitalize="none"
+                secureTextEntry={true}
+                onChangeText={(text) => {
+                  setPassword(text);
+                }}
+                value={password}
+              />
+              <Text style={styles.caracterText}>
+                Le mot de passe doit respecter les conditions suivantes :
+              </Text>
+              <Text style={{ color: hasValidLength ? "green" : "red" }}>
+                • Entre 12 et 64 caractères
+              </Text>
+              <Text style={{ color: hasUppercase ? "green" : "red" }}>
+                • Au moins une majuscule
+              </Text>
+              <Text style={{ color: hasNumber ? "green" : "red" }}>
+                • Au moins un chiffre
+              </Text>
+              <Text style={{ color: hasSpecialChar ? "green" : "red" }}>
+                • Au moins un caractère spécial
+              </Text>
+              {errorMessage ? (
+                <Text style={styles.errorText}>{errorMessage}</Text>
+              ) : null}
+              <TouchableOpacity
+                style={styles.loginButton}
+                onPress={handleSignupPress}
+              >
+                <Text style={styles.loginButtonText}>Créer mon compte</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          <StatusBar style="auto" />
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 };
 
@@ -155,7 +174,6 @@ export default Signup;
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     backgroundColor: "#F6F7F2",
     alignItems: "center",
     justifyContent: "center",
@@ -165,6 +183,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
     marginBottom: 20,
+    marginTop: 40,
   },
   logo: {
     backgroundColor: "#1A3E32",
@@ -228,7 +247,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     paddingLeft: 10,
     borderStyle: "solid",
-    borderWidth: 1,
+    borderWidth: 0.5,
   },
   inputText: {
     color: "#1E3A31",
@@ -243,6 +262,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     height: 35,
     justifyContent: "center",
+    marginTop: 20,
   },
   loginButtonText: {
     color: "#ffffff",

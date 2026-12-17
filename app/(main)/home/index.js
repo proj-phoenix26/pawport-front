@@ -146,7 +146,7 @@ const HomeIndex = () => {
   }
 
   return (
-    <ScrollView>
+    <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
       <View style={styles.container}>
         <Text style={styles.date}>{displayDate}</Text>
         <Text style={styles.title}>Bonjour, {user?.firstName} !</Text>
@@ -396,6 +396,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderRadius: 10,
     paddingVertical: 10,
+    marginTop: "auto",
   },
   passportText: {
     color: "#1E3B32",
