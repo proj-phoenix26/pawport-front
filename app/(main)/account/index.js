@@ -122,12 +122,15 @@ const Account = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
+          params: {
+            isArchived: false,
+          },
           timeout: 10000,
         });
 
         // Enregistre les animaux et leur nombre
         setAnimals(response.data.animalsData);
-        setActiveAnimal(response.data.activeAnimal);
+        setActiveAnimal(response.data.activeAnimalsCount);
       } catch (error) {
         console.log("Erreur récupération des animaux :", error.message);
 

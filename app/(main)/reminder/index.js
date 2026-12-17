@@ -37,6 +37,9 @@ const ReminderIndex = () => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
+          params: {
+            isArchived: false,
+          },
         });
         const list = response.data.animalsData ?? [];
         setAnimals(list);

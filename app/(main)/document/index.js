@@ -35,6 +35,9 @@ const Document = () => {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+        params: {
+          isArchived: false,
+        },
       });
       const animalsData = response.data.animalsData.map((animal) => ({
         name: animal.name,
