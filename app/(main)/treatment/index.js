@@ -186,7 +186,7 @@ const TreatmentIndex = () => {
               </TouchableOpacity>
 
               <Link href="/reminder" asChild>
-                <TouchableOpacity>
+                <TouchableOpacity style={styles.reminderButton}>
                   <Text style={styles.reminder}>Voir les rappels</Text>
                 </TouchableOpacity>
               </Link>
@@ -288,31 +288,28 @@ const styles = StyleSheet.create({
   redirectionButtons: {
     alignItems: "center",
     flexDirection: "row",
-    justifyContent: "space-around",
+    gap: 12,
     marginBottom: 30,
   },
   addButton: {
-    backgroundColor: "#193E32",
+    minHeight: 46,
+    backgroundColor: "#193e32",
     borderRadius: 10,
-    alignItems: "center",
+    flexDirection: "row",
     justifyContent: "center",
-    paddingHorizontal: 15,
-    paddingVertical: 5,
+    alignItems: "center",
+    gap: 10,
+    padding: 12,
   },
   add: {
     color: "#ffffff",
-    fontWeight: "bold",
-    fontSize: 15,
+    fontSize: 14,
+    fontWeight: "600",
   },
   reminder: {
-    color: "#465C54",
-    fontWeight: "bold",
-    fontSize: 15,
-    textDecorationLine: "none",
-    borderBottomWidth: 0.5,
-    borderBottomColor: "#193e32",
-    paddingBottom: 3,
-    alignSelf: "flex-start",
+    color: "#193e32",
+    fontSize: 14,
+    fontWeight: "600",
   },
   treatment: {
     borderBottomWidth: 2,
@@ -357,5 +354,15 @@ const styles = StyleSheet.create({
     padding: 15,
     borderBottomWidth: 1,
     borderBottomColor: "#eeeeee",
+  },
+  reminderButton: {
+    minHeight: 46,
+    backgroundColor: "#E8F0EA",
+    borderRadius: 10,
+    justifyContent: "center",
+    alignItems: "center",
+    paddingHorizontal: 15,
+    paddingVertical: 12,
+    flex: 1,
   },
 });

@@ -158,11 +158,20 @@ export default function AddVetScreen() {
 
       <View style={styles.vetCard}>
         {animals.length === 0 ? (
-          <Text style={styles.emptyText}>
-            Aucun compagnon disponible pour une nouvelle association. Pour
-            modifier un vétérinaire référent, rendez-vous dans le passeport de
-            votre compagnon.
-          </Text>
+          <>
+            <Text style={styles.emptyText}>
+              Aucun compagnon disponible pour une nouvelle association. Pour
+              modifier un vétérinaire référent, rendez-vous dans le passeport de
+              votre compagnon.
+            </Text>
+
+            <TouchableOpacity
+              style={styles.addButton}
+              onPress={() => router.push("/animal")}
+            >
+              <Text style={styles.addButtonText}>Voir mes animaux</Text>
+            </TouchableOpacity>
+          </>
         ) : (
           animals.map((animal) => (
             <TouchableOpacity
