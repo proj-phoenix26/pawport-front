@@ -247,12 +247,9 @@ const AnimalPassport = () => {
     : "Non renseignée";
 
   // L'âge est déjà calculé par le backend
-  // != null accepte notamment 0, mais exclut null et undefined
-  // La seconde condition ternaire permet de gérer le pluriel
+  // Affiche l'âge calculé par le backend si celui-ci est renseigné
   const age =
-    animal.dateOfBirth && animal.age != null
-      ? `${animal.age} an${animal.age > 1 ? "s" : ""}`
-      : "Non renseigné";
+    animal.dateOfBirth && animal.age != null ? animal.age : "Non renseigné";
 
   // AFFICHAGE DU PASSEPORT
   return (
@@ -638,7 +635,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#193e32",
     fontWeight: "600",
-    textDecorationLine: "underline",
+    textDecorationLine: "none",
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#193e32",
+    paddingBottom: 3,
+    alignSelf: "flex-start",
   },
 
   // Section du vétérinaire référent

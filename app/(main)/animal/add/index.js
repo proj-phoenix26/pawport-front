@@ -150,6 +150,14 @@ const AddAnimal = () => {
     ) : null;
   };
 
+  // Efface le message d'erreur du champ modifié
+  const clearError = (field) => {
+    setErrors((previousErrors) => ({
+      ...previousErrors,
+      [field]: null,
+    }));
+  };
+
   // Récupérer le nom de l'espèce sélectionnée
   const selectedSpecies = species.find((element) => element._id === speciesRef);
 
@@ -176,7 +184,14 @@ const AddAnimal = () => {
 
         <Text style={styles.label}>Nom</Text>
 
-        <TextInput style={styles.input} value={name} onChangeText={setName} />
+        <TextInput
+          style={styles.input}
+          value={name}
+          onChangeText={(text) => {
+            setName(text);
+            clearError("name");
+          }}
+        />
 
         {error("name")}
 
@@ -202,6 +217,7 @@ const AddAnimal = () => {
                 onPress={() => {
                   setSpeciesRef(element._id);
                   setShowSpecies(false);
+                  clearError("speciesRef");
                 }}
               >
                 <Text>{element.name}</Text>
@@ -218,7 +234,10 @@ const AddAnimal = () => {
               styles.sexButton,
               sex === "mâle" && styles.sexButtonSelected,
             ]}
-            onPress={() => setSex("mâle")}
+            onPress={() => {
+              setSex("mâle");
+              clearError("sex");
+            }}
           >
             <Text
               style={[
@@ -235,7 +254,10 @@ const AddAnimal = () => {
               styles.sexButton,
               sex === "femelle" && styles.sexButtonSelected,
             ]}
-            onPress={() => setSex("femelle")}
+            onPress={() => {
+              setSex("femelle");
+              clearError("sex");
+            }}
           >
             <Text
               style={[
@@ -281,6 +303,7 @@ const AddAnimal = () => {
                 // Enregistre la date sélectionnée
                 if (selectedDate) {
                   setDateOfBirth(selectedDate);
+                  clearError("dateOfBirth");
                 }
               }}
               onDismiss={() => setShowDatePicker(false)}

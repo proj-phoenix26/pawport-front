@@ -188,15 +188,17 @@ export default function AddVetScreen() {
                   {animal.name}
                 </Text>
 
-                <Text
-                  style={{
-                    color:
-                      selectedAnimal === animal._id ? "#FFFFFF" : "#8A958E",
-                    fontSize: 13,
-                  }}
-                >
-                  {animal.breed}
-                </Text>
+                {animal.breed && (
+                  <Text
+                    style={{
+                      color:
+                        selectedAnimal === animal._id ? "#FFFFFF" : "#8A958E",
+                      fontSize: 13,
+                    }}
+                  >
+                    {animal.breed}
+                  </Text>
+                )}
               </View>
 
               {selectedAnimal === animal._id && (
