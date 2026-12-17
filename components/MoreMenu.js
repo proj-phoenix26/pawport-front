@@ -1,7 +1,15 @@
-import { Modal, View, Text, Pressable, StyleSheet } from "react-native";
+import {
+  Modal,
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  PanResponder,
+} from "react-native";
 import { Feather } from "@react-native-vector-icons/feather";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { useRef } from "react";
 
 const MoreMenu = ({ isVisible, setIsVisible }) => {
   // Récupère les dimensions des zones de sécurité du téléphone
@@ -9,6 +17,19 @@ const MoreMenu = ({ isVisible, setIsVisible }) => {
 
   // Permet de naviguer vers les différentes pages
   const router = useRouter();
+
+  // Permet de fermer le menu en glissant vers le bas
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+
+      onPanResponderRelease: (event, gestureState) => {
+        if (gestureState.dy > 50) {
+          setIsVisible(false);
+        }
+      },
+    }),
+  ).current;
 
   // Ferme le menu et redirige vers la page sélectionnée
   const handleNavigation = (path) => {
@@ -37,8 +58,10 @@ const MoreMenu = ({ isVisible, setIsVisible }) => {
 
         {/* Conteneur principal du menu */}
         <View style={[styles.container, { paddingBottom: 20 + insets.bottom }]}>
-          {/* Indicateur visuel du menu */}
-          <View style={styles.indicator} />
+          {/* Zone permettant de fermer le menu par glissement */}
+          <View style={styles.indicatorZone} {...panResponder.panHandlers}>
+            <View style={styles.indicator} />
+          </View>
 
           {/* Titre du menu et bouton de fermeture */}
           <View style={styles.header}>
@@ -152,16 +175,6 @@ const styles = StyleSheet.create({
     padding: 20,
   },
 
-  // Indicateur visuel situé en haut du menu
-  indicator: {
-    width: 36,
-    height: 4,
-    backgroundColor: "#d3d9d4",
-    borderRadius: 2,
-    alignSelf: "center",
-    marginBottom: 20,
-  },
-
   // Positionnement du titre et du bouton de fermeture
   header: {
     flexDirection: "row",
@@ -229,5 +242,17 @@ const styles = StyleSheet.create({
   menuDescription: {
     fontSize: 12,
     color: "#53665a",
+  },
+  indicatorZone: {
+    paddingVertical: 10,
+    alignItems: "center",
+  },
+
+  // Indicateur visuel situé en haut du menu
+  indicator: {
+    width: 36,
+    height: 4,
+    backgroundColor: "#d3d9d4",
+    borderRadius: 2,
   },
 });

@@ -6,6 +6,7 @@ import {
   StyleSheet,
   ScrollView,
   Image,
+  PanResponder,
 } from "react-native";
 import { useState, useEffect, useContext } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -49,6 +50,17 @@ const ChangeAnimalModal = ({
   const closeModal = () => {
     setIsVisible(false);
   };
+
+  // Permet de fermer la modale en glissant vers le bas
+  const panResponder = PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+
+    onPanResponderRelease: (event, gestureState) => {
+      if (gestureState.dy > 50) {
+        closeModal();
+      }
+    },
+  });
 
   // RÉCUPÉRATION DES ANIMAUX
   // Récupère les animaux à chaque ouverture de la modale
@@ -123,8 +135,10 @@ const ChangeAnimalModal = ({
 
         {/* Ajoute la marge de sécurité en bas de l'écran */}
         <View style={[styles.container, { paddingBottom: 20 + insets.bottom }]}>
-          <View style={styles.indicator} />
-
+          {/* Zone permettant de fermer la modale par glissement */}
+          <View style={styles.indicatorZone} {...panResponder.panHandlers}>
+            <View style={styles.indicator} />
+          </View>
           {/* EN-TÊTE DE LA MODALE */}
           <View style={styles.header}>
             <Text style={styles.title}>Changer d'animal</Text>
@@ -244,14 +258,18 @@ const styles = StyleSheet.create({
     padding: 20,
   },
 
+  // Zone de détection du glissement
+  indicatorZone: {
+    paddingVertical: 10,
+    alignItems: "center",
+  },
+
   // Indicateur visuel en haut de la modale
   indicator: {
     width: 36,
     height: 4,
     backgroundColor: "#d3d9d4",
     borderRadius: 2,
-    alignSelf: "center",
-    marginBottom: 20,
   },
 
   // En-tête et titre
