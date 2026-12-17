@@ -39,6 +39,7 @@ const Document = () => {
       const animalsData = response.data.animalsData.map((animal) => ({
         name: animal.name,
         id: animal._id,
+        type: animal.type,
       }));
 
       setAnimals(animalsData);
@@ -166,7 +167,7 @@ const Document = () => {
     formData.append("animalRef", selectedAnimal.id);
 
     try {
-      const response = await axios.post(
+      await axios.post(
         buildUrl(API_URL, `animal/${selectedAnimal.id}/document/add`),
         formData,
         {
@@ -176,8 +177,6 @@ const Document = () => {
           },
         },
       );
-
-      console.log("Document ajouté :", response.data);
 
       await fetchDocuments();
 
@@ -250,6 +249,23 @@ const Document = () => {
       fetchDocuments();
     }, [token, isRestoringSession, selectedAnimal]),
   );
+
+  // Sélectionne un animal et réinitialise les informations associées
+  const selectAnimal = (animal) => {
+    setShowAnimals(false);
+
+    // Ne réinitialise pas les données si l'animal reste identique
+    if (selectedAnimal?.id === animal?.id) {
+      return;
+    }
+
+    setSelectedAnimal(animal);
+    setShowFileOptions(false);
+    setSelectedFile(null);
+    setDocumentName("");
+    setDocuments([]);
+  };
+
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.user}>{user?.firstName} / Espace propriétaire</Text>
@@ -261,24 +277,31 @@ const Document = () => {
           style={styles.animalSelector}
           onPress={() => setShowAnimals(!showAnimals)}
         >
-          <Text style={styles.selectorText}>
-            {selectedAnimal?.name || "Sélectionner un animal"}
+          <Text>
+            {selectedAnimal
+              ? `${selectedAnimal.name} · (${selectedAnimal.type})`
+              : "Choisir un animal"}
           </Text>
-          <Text style={styles.arrow}>{showAnimals ? "⌃" : "⌄"}</Text>
         </Pressable>
 
         {showAnimals && (
           <View style={styles.dropdown}>
+            <Pressable
+              style={styles.animalOption}
+              onPress={() => selectAnimal(null)}
+            >
+              <Text>Choisir un animal</Text>
+            </Pressable>
+
             {animals.map((animal) => (
               <Pressable
                 key={animal.id}
                 style={styles.animalOption}
-                onPress={() => {
-                  setSelectedAnimal(animal);
-                  setShowAnimals(false);
-                }}
+                onPress={() => selectAnimal(animal)}
               >
-                <Text style={styles.optionText}>{animal.name}</Text>
+                <Text>
+                  {animal.name} · ({animal.type})
+                </Text>
               </Pressable>
             ))}
           </View>
@@ -395,47 +418,6 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
 
-  animalSelector: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "#F5F7F5",
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 25,
-  },
-
-  selectorText: {
-    color: "#1B3F32",
-    fontSize: 15,
-    fontWeight: "600",
-  },
-
-  arrow: {
-    fontSize: 20,
-    color: "#1B3F32",
-  },
-
-  dropdown: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#E5EAE6",
-    marginTop: -18,
-    marginBottom: 25,
-  },
-
-  animalOption: {
-    padding: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: "#EEEEEE",
-  },
-
-  optionText: {
-    color: "#1B3F32",
-    fontSize: 14,
-  },
-
   sectionTitle: {
     fontSize: 19,
     fontWeight: "700",
@@ -534,5 +516,22 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: "center",
     padding: 20,
+  },
+  animalSelector: {
+    borderWidth: 1,
+    borderColor: "#cccccc",
+    borderRadius: 10,
+    padding: 15,
+  },
+  dropdown: {
+    borderWidth: 1,
+    borderColor: "#cccccc",
+    borderRadius: 10,
+    overflow: "hidden",
+  },
+  animalOption: {
+    padding: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: "#eeeeee",
   },
 });
