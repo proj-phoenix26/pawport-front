@@ -70,6 +70,14 @@ const ReminderIndex = () => {
     fetchReminders();
   }, [selectedAnimal, token]);
 
+  const selectAnimal = (animal) => {
+    setShowAnimals(false);
+    if (selectedAnimal?._id === animal?._id) {
+      return;
+    }
+    setSelectedAnimal(animal);
+  };
+
   const deleteReminder = async (reminderId) => {
     Alert.alert(
       "Supprimer le rappel",
@@ -92,10 +100,7 @@ const ReminderIndex = () => {
 
               await fetchReminders();
             } catch (error) {
-              console.error(
-                "Erreur lors de la suppression du rappel :",
-                error.response?.data || error.message,
-              );
+              setErrorMessage("Impossible de supprimer le rappel.");
             }
           },
         },
@@ -116,17 +121,17 @@ const ReminderIndex = () => {
           onPress={() => setShowAnimals(!showAnimals)}
         >
           <Text style={styles.selectorText}>
-            {selectedAnimal?.name || "Tous les animaux"}
+            {selectedAnimal
+              ? `${selectedAnimal.name} · (${selectedAnimal.type})`
+              : "Tous les animaux"}
           </Text>
-          <Text style={styles.arrow}>{showAnimals ? "⌃" : "⌄"}</Text>
         </Pressable>
         {showAnimals && (
           <View style={styles.dropdown}>
             <Pressable
               style={styles.animalOption}
               onPress={() => {
-                setSelectedAnimal(null);
-                setShowAnimals(false);
+                selectAnimal(null);
               }}
             >
               <Text style={styles.optionText}>Tous les animaux</Text>
@@ -136,11 +141,12 @@ const ReminderIndex = () => {
                 key={animal._id}
                 style={styles.animalOption}
                 onPress={() => {
-                  setSelectedAnimal(animal);
-                  setShowAnimals(false);
+                  selectAnimal(animal);
                 }}
               >
-                <Text style={styles.optionText}>{animal.name}</Text>
+                <Text style={styles.optionText}>
+                  {animal.name} · ({animal.type})
+                </Text>
               </Pressable>
             ))}
           </View>
@@ -242,39 +248,31 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 10,
   },
-  animalSelector: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "#F5F7F5",
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 10,
-  },
   selectorText: {
     color: "#1B3F32",
     fontSize: 15,
     fontWeight: "600",
   },
-  arrow: {
-    fontSize: 20,
-    color: "#1B3F32",
+  animalSelector: {
+    borderWidth: 1,
+    borderColor: "#cccccc",
+    borderRadius: 10,
+    padding: 15,
   },
   dropdown: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#E5EAE6",
-    marginTop: -18,
-    marginBottom: 25,
+    borderColor: "#cccccc",
+    borderRadius: 10,
+    overflow: "hidden",
+  },
+  animalOption: {
+    padding: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: "#eeeeee",
   },
   optionText: {
     color: "#1B3F32",
     fontSize: 14,
-  },
-  animalOption: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
   },
   care: {
     color: "#28433A",
