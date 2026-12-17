@@ -6,6 +6,8 @@ import {
   ScrollView,
   TouchableOpacity,
   Pressable,
+  Alert,
+  ActivityIndicator,
 } from "react-native";
 import { useContext, useEffect, useState } from "react";
 import { useRouter } from "expo-router";
@@ -21,6 +23,7 @@ const ReminderIndex = () => {
   const [selectedAnimal, setSelectedAnimal] = useState(null);
   const [reminders, setReminders] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
+  const [isLoadingReminders, setIsLoadingReminders] = useState(true);
 
   const { token } = useContext(SessionContext);
   const router = useRouter();
@@ -37,38 +40,68 @@ const ReminderIndex = () => {
         });
         const list = response.data.animalsData ?? [];
         setAnimals(list);
-        if (list.length > 0) {
-          setSelectedAnimal(list[0]);
-        }
       } catch (error) {
         setErrorMessage("Impossible de récupérer les animaux.");
-      } finally {
-        // setIsLoadingAnimals(false);
       }
     };
     fetchAnimals();
   }, [token]);
 
-  useEffect(() => {
-    const fetchReminders = async () => {
-      try {
-        setErrorMessage("");
+  const fetchReminders = async () => {
+    try {
+      setIsLoadingReminders(true);
+      setErrorMessage("");
 
-        const response = await axios.get(buildUrl(API_URL, "reminders"), {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
-        setReminders(response.data);
-        console.log(response.data);
-      } catch (error) {
-        setErrorMessage("Impossible de récupérer les soins.");
-      } finally {
-        // setIsLoadingReminders(false);
-      }
-    };
+      const response = await axios.get(buildUrl(API_URL, "reminders"), {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        params: selectedAnimal ? { animalId: selectedAnimal._id } : {},
+      });
+      setReminders(response.data);
+    } catch (error) {
+      setErrorMessage("Impossible de récupérer les rappels.");
+    } finally {
+      setIsLoadingReminders(false);
+    }
+  };
+
+  useEffect(() => {
     fetchReminders();
   }, [selectedAnimal, token]);
+
+  const deleteReminder = async (reminderId) => {
+    Alert.alert(
+      "Supprimer le rappel",
+      "Êtes-vous sûr de vouloir supprimer ce rappel ? Cette action est irréversible.",
+      [
+        {
+          text: "Annuler",
+          style: "cancel",
+        },
+        {
+          text: "Supprimer",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await axios.delete(buildUrl(API_URL, `reminder/${reminderId}`), {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+              });
+
+              await fetchReminders();
+            } catch (error) {
+              console.error(
+                "Erreur lors de la suppression du rappel :",
+                error.response?.data || error.message,
+              );
+            }
+          },
+        },
+      ],
+    );
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -89,9 +122,18 @@ const ReminderIndex = () => {
         </Pressable>
         {showAnimals && (
           <View style={styles.dropdown}>
+            <Pressable
+              style={styles.animalOption}
+              onPress={() => {
+                setSelectedAnimal(null);
+                setShowAnimals(false);
+              }}
+            >
+              <Text style={styles.optionText}>Tous les animaux</Text>
+            </Pressable>
             {animals.map((animal) => (
               <Pressable
-                key={animal.id}
+                key={animal._id}
                 style={styles.animalOption}
                 onPress={() => {
                   setSelectedAnimal(animal);
@@ -103,16 +145,64 @@ const ReminderIndex = () => {
             ))}
           </View>
         )}
+
+        {errorMessage ? (
+          <Text style={styles.errorText}>{errorMessage}</Text>
+        ) : null}
+
         <Text style={styles.care}>Échéances de santé</Text>
         <Text style={styles.careText}>
           Retrouve les prochains soins de tes compagnons. Les notifications
           mobiles et les e-mails ne sont pas activés.
         </Text>
-        <View>
-          <Text>item.name . item.animalRef.name</Text>
-        </View>
-        <TouchableOpacity onPress={() => router.back()}>
-          <Text style={styles.redirectText}>Voir le carnet de santé</Text>
+
+        {isLoadingReminders ? (
+          <ActivityIndicator color="#1A3E32" />
+        ) : (
+          <>
+            <View>
+              {reminders.length === 0 && (
+                <Text style={styles.careText}>
+                  Aucun rappel pour le moment.
+                </Text>
+              )}
+              {reminders.map((item) => (
+                <View key={item._id}>
+                  <View style={styles.reminderContainer}>
+                    <Text style={styles.reminder}>
+                      {item.treatmentRef?.name} ·{" "}
+                      {item.treatmentRef?.animalRef?.name}
+                    </Text>
+                    <Pressable onPress={() => deleteReminder(item._id)}>
+                      <Text>🗑️</Text>
+                    </Pressable>
+                  </View>
+                  <Text style={styles.reminderDate}>
+                    {new Date(item.date).toLocaleDateString("fr-FR", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}{" "}
+                    · {item.modes?.join(", ")}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </>
+        )}
+
+        <TouchableOpacity
+          onPress={() => {
+            if (selectedAnimal) {
+              router.push(`/treatment?animalId=${selectedAnimal._id}`);
+            } else {
+              router.push("/home");
+            }
+          }}
+        >
+          <Text style={styles.redirectText}>
+            {selectedAnimal ? "Voir le carnet de santé" : "Retour à l'accueil"}
+          </Text>
         </TouchableOpacity>
       </View>
       <StatusBar style="auto" />
@@ -148,7 +238,7 @@ const styles = StyleSheet.create({
   },
   animal: {
     color: "#485D56",
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: "bold",
     marginBottom: 10,
   },
@@ -182,23 +272,41 @@ const styles = StyleSheet.create({
     color: "#1B3F32",
     fontSize: 14,
   },
+  animalOption: {
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+  },
   care: {
     color: "#28433A",
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: "bold",
     marginBottom: 15,
     marginTop: 25,
   },
-  careText: { color: "#617369", fontSize: 14, marginBottom: 15 },
+  careText: { color: "#617369", fontSize: 14, marginBottom: 35 },
   redirectionButtons: {
     flexDirection: "row",
     justifyContent: "space-around",
     marginBottom: 30,
   },
+  reminderContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+  reminder: {
+    flex: 1,
+    color: "#1C3930",
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  reminderDate: { color: "#566A60", fontSize: 14, marginBottom: 40 },
   redirectText: {
     color: "#465C54",
     fontWeight: "bold",
     fontSize: 15,
     textDecorationLine: "underline",
+    marginBottom: 20,
   },
+  errorText: { color: "#B3261E", fontSize: 14, marginBottom: 12 },
 });
