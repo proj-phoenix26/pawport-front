@@ -8,12 +8,7 @@ import {
   ScrollView,
 } from "react-native";
 import axios from "axios";
-import {
-  Link,
-  router,
-  useFocusEffect,
-  useLocalSearchParams,
-} from "expo-router";
+import { useRouter, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useState, useContext, useCallback, useEffect } from "react";
 import { buildUrl, getApiBaseUrl } from "../../../helpers/urlHelper";
 import { SessionContext } from "../../../context/SessionContext";
@@ -23,6 +18,7 @@ const API_URL = getApiBaseUrl();
 const TreatmentIndex = () => {
   const { token, user } = useContext(SessionContext);
   const { animalId } = useLocalSearchParams();
+  const router = useRouter();
 
   const [animals, setAnimals] = useState([]);
   const [selectedAnimal, setSelectedAnimal] = useState(null);
@@ -184,12 +180,19 @@ const TreatmentIndex = () => {
               >
                 <Text style={styles.add}>+ Ajouter un soin</Text>
               </TouchableOpacity>
-
-              <Link href="/reminder" asChild>
-                <TouchableOpacity style={styles.reminderButton}>
-                  <Text style={styles.reminder}>Voir les rappels</Text>
-                </TouchableOpacity>
-              </Link>
+              <TouchableOpacity
+                style={styles.reminderButton}
+                onPress={() => {
+                  if (selectedAnimal) {
+                    router.push({
+                      pathname: "/reminder",
+                      params: { animalId: selectedAnimal._id },
+                    });
+                  }
+                }}
+              >
+                <Text style={styles.reminder}>Voir les rappels</Text>
+              </TouchableOpacity>
             </View>
 
             {errorMessage ? (

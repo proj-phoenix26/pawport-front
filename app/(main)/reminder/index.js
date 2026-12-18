@@ -10,7 +10,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useContext, useEffect, useState } from "react";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { buildUrl, getApiBaseUrl } from "../../../helpers/urlHelper";
 import axios from "axios";
 import { SessionContext } from "../../../context/SessionContext";
@@ -24,9 +24,11 @@ const ReminderIndex = () => {
   const [reminders, setReminders] = useState([]);
   const [errorMessage, setErrorMessage] = useState("");
   const [isLoadingReminders, setIsLoadingReminders] = useState(true);
+  const [isLoadingAnimals, setIsLoadingAnimals] = useState(true);
 
   const { token } = useContext(SessionContext);
   const router = useRouter();
+  const { animalId } = useLocalSearchParams();
 
   useEffect(() => {
     const fetchAnimals = async () => {
@@ -43,12 +45,16 @@ const ReminderIndex = () => {
         });
         const list = response.data.animalsData ?? [];
         setAnimals(list);
+        const initial = list.find((animal) => animal._id === animalId);
+        setSelectedAnimal(initial ?? null);
       } catch (error) {
         setErrorMessage("Impossible de récupérer les animaux.");
+      } finally {
+        setIsLoadingAnimals(false);
       }
     };
     fetchAnimals();
-  }, [token]);
+  }, [token, animalId]);
 
   const fetchReminders = async () => {
     try {
@@ -70,8 +76,9 @@ const ReminderIndex = () => {
   };
 
   useEffect(() => {
+    if (isLoadingAnimals) return;
     fetchReminders();
-  }, [selectedAnimal, token]);
+  }, [selectedAnimal, token, isLoadingAnimals]);
 
   const selectAnimal = (animal) => {
     setShowAnimals(false);
