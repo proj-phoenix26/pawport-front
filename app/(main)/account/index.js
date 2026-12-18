@@ -327,21 +327,24 @@ const Account = () => {
             </Pressable>
           </View>
 
-          {/* Paramètres du compte */}
-          <Text style={styles.sectionTitle}>Paramètres du compte</Text>
+          {/* Paramètres du compte - Masqués temporairement pour le MVP */}
+          {false && (
+            <>
+              <Text style={styles.sectionTitle}>Paramètres du compte</Text>
 
-          <View style={styles.card}>
-            {/* Préférences de notifications : prochain ticket */}
-            <Pressable style={styles.settingItem} disabled={true}>
-              <View style={styles.iconContainer}>
-                <Feather name="bell" size={20} color="#193e32" />
+              <View style={styles.card}>
+                <Pressable style={styles.settingItem} disabled={true}>
+                  <View style={styles.iconContainer}>
+                    <Feather name="bell" size={20} color="#193e32" />
+                  </View>
+
+                  <Text style={styles.settingText}>Notifications</Text>
+
+                  <Feather name="chevron-right" size={20} color="#53665a" />
+                </Pressable>
               </View>
-
-              <Text style={styles.settingText}>Notifications</Text>
-
-              <Feather name="chevron-right" size={20} color="#53665a" />
-            </Pressable>
-          </View>
+            </>
+          )}
 
           {/* Déconnexion du compte */}
           <Pressable
