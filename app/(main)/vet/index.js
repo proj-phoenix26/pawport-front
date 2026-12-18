@@ -273,13 +273,13 @@ const styles = StyleSheet.create({
   },
 
   content: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 25,
     paddingTop: 25,
     paddingBottom: 40,
   },
 
   title: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: "bold",
     color: "#1B3F32",
     marginBottom: 20,

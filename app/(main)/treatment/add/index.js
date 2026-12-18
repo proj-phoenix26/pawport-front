@@ -242,17 +242,15 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     backgroundColor: "#F6F7F2",
-    padding: 20,
+    padding: 25,
   },
   user: {
-    color: "#65736A",
-    fontSize: 14,
-    fontWeight: "600",
+    color: "#53665A",
     marginBottom: 12,
   },
   title: {
     color: "#1B3F32",
-    fontSize: 30,
+    fontSize: 26,
     fontWeight: "bold",
     marginBottom: 25,
   },

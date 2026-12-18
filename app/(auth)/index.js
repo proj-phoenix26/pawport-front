@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   loginButton: {
     backgroundColor: "#1A3E32",
     borderRadius: 10,
-    height: 35,
+    height: 40,
     justifyContent: "center",
   },
   loginButtonText: {

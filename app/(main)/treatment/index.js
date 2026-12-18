@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import axios from "axios";
 import { useRouter, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useState, useContext, useCallback, useEffect } from "react";
+import { useState, useContext, useCallback } from "react";
 import { buildUrl, getApiBaseUrl } from "../../../helpers/urlHelper";
 import { SessionContext } from "../../../context/SessionContext";
 
@@ -28,34 +28,37 @@ const TreatmentIndex = () => {
   const [isLoadingTreatments, setIsLoadingTreatments] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  useEffect(() => {
-    const fetchAnimals = async () => {
-      try {
-        setErrorMessage("");
+  useFocusEffect(
+    useCallback(() => {
+      const fetchAnimals = async () => {
+        try {
+          setIsLoadingAnimals(true);
+          setErrorMessage("");
 
-        const response = await axios.get(buildUrl(API_URL, "animals"), {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          params: {
-            isArchived: false,
-          },
-        });
+          const response = await axios.get(buildUrl(API_URL, "animals"), {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            params: {
+              isArchived: false,
+            },
+          });
 
-        const list = response.data.animalsData ?? [];
-        setAnimals(list);
+          const list = response.data.animalsData ?? [];
+          setAnimals(list);
 
-        // Présélectionne uniquement l'animal transmis depuis le passeport
-        const initial = list.find((animal) => animal._id === animalId);
-        setSelectedAnimal(initial ?? null);
-      } catch (error) {
-        setErrorMessage("Impossible de récupérer les animaux.");
-      } finally {
-        setIsLoadingAnimals(false);
-      }
-    };
-    fetchAnimals();
-  }, [token, animalId]);
+          const initial = list.find((animal) => animal._id === animalId);
+          setSelectedAnimal(initial ?? null);
+        } catch (error) {
+          setErrorMessage("Impossible de récupérer les animaux.");
+        } finally {
+          setIsLoadingAnimals(false);
+        }
+      };
+
+      fetchAnimals();
+    }, [token, animalId]),
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -250,17 +253,14 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     backgroundColor: "#F6F7F2",
-    paddingHorizontal: 15,
-    paddingVertical: 20,
+    padding: 25,
   },
   user: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#838F86",
+    color: "#53665A",
     marginBottom: 15,
   },
   title: {
-    fontSize: 30,
+    fontSize: 26,
     fontWeight: "bold",
     color: "#1B3F32",
     marginBottom: 15,
@@ -308,6 +308,7 @@ const styles = StyleSheet.create({
     color: "#ffffff",
     fontSize: 14,
     fontWeight: "600",
+    paddingHorizontal: 10,
   },
   reminder: {
     color: "#193e32",

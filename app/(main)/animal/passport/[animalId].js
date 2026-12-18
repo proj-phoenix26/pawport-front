@@ -36,7 +36,7 @@ const AnimalPassport = () => {
   const { animalId, from } = useLocalSearchParams();
 
   // Récupération du token de l'utilisateur connecté
-  const { token } = useContext(SessionContext);
+  const { token, user } = useContext(SessionContext);
 
   // Informations du passeport
   const [animal, setAnimal] = useState(null);
@@ -258,7 +258,9 @@ const AnimalPassport = () => {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.subtitle}>{animal.name} / Espace propriétaire</Text>
+      <Text style={styles.subtitle}>
+        {user?.firstName} / Espace propriétaire
+      </Text>
 
       <View style={styles.pageHeader}>
         {from === "animal" && (
@@ -504,16 +506,14 @@ const styles = StyleSheet.create({
     backgroundColor: "#F6F7F2",
   },
   content: {
-    padding: 20,
+    padding: 25,
     paddingBottom: 30,
     gap: 16,
   },
 
   // Titres de la page
   subtitle: {
-    fontSize: 14,
-    color: "#53665a",
-    fontWeight: "500",
+    color: "#53665A",
   },
   title: {
     fontSize: 26,

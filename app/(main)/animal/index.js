@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useRef, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { FontAwesome } from "@react-native-vector-icons/fontawesome";
 import { MaterialDesignIcons } from "@react-native-vector-icons/material-design-icons";

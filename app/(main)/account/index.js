@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
 
   // Espacement du contenu de la ScrollView
   content: {
-    padding: 16,
+    padding: 25,
     paddingBottom: 24,
     gap: 16,
   },

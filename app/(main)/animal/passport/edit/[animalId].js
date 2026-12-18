@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   title: {
-    fontSize: 30,
+    fontSize: 26,
     fontWeight: "bold",
     color: "#1B3F32",
   },
@@ -624,7 +624,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#1B3F32",
     fontWeight: "600",
-    textDecorationLine: "underline",
+    textDecorationLine: "none",
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#193e32",
+    paddingBottom: 3,
+    alignSelf: "flex-start",
   },
 
   // Apparence du bouton pendant l'enregistrement

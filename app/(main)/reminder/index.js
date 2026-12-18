@@ -26,7 +26,7 @@ const ReminderIndex = () => {
   const [isLoadingReminders, setIsLoadingReminders] = useState(true);
   const [isLoadingAnimals, setIsLoadingAnimals] = useState(true);
 
-  const { token } = useContext(SessionContext);
+  const { token, user } = useContext(SessionContext);
   const router = useRouter();
   const { animalId } = useLocalSearchParams();
 
@@ -120,9 +120,7 @@ const ReminderIndex = () => {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.user}>
-        {selectedAnimal?.name || "Tous les animaux"} / Espace propriétaire
-      </Text>
+      <Text style={styles.user}>{user?.firstName} / Espace propriétaire</Text>
       <Text style={styles.title}>Rappels</Text>
       <View style={styles.insert}>
         <Text style={styles.animal}>Filtrer par animal</Text>
@@ -168,8 +166,7 @@ const ReminderIndex = () => {
 
         <Text style={styles.care}>Échéances de santé</Text>
         <Text style={styles.careText}>
-          Retrouve les prochains soins de tes compagnons. Les notifications
-          mobiles et les e-mails ne sont pas activés.
+          Retrouve les prochains soins de tes compagnons.
         </Text>
 
         {isLoadingReminders ? (
@@ -199,7 +196,13 @@ const ReminderIndex = () => {
                       month: "long",
                       year: "numeric",
                     })}{" "}
-                    · {item.modes?.join(", ")}
+                    ·{" "}
+                    {item.modes
+                      ?.filter((mode) => mode !== "email")
+                      .map(
+                        (mode) => mode.charAt(0).toUpperCase() + mode.slice(1),
+                      )
+                      .join(", ")}
                   </Text>
                 </View>
               ))}
@@ -232,17 +235,14 @@ const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     backgroundColor: "#F6F7F2",
-    paddingHorizontal: 15,
-    paddingVertical: 20,
+    padding: 25,
   },
   user: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#838F86",
+    color: "#53665A",
     marginBottom: 15,
   },
   title: {
-    fontSize: 30,
+    fontSize: 26,
     fontWeight: "bold",
     color: "#1B3F32",
     marginBottom: 15,
@@ -313,8 +313,12 @@ const styles = StyleSheet.create({
     color: "#465C54",
     fontWeight: "bold",
     fontSize: 15,
-    textDecorationLine: "underline",
+    textDecorationLine: "none",
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#465C54",
+    paddingBottom: 3,
     marginBottom: 20,
+    alignSelf: "flex-start",
   },
   errorText: { color: "#B3261E", fontSize: 14, marginBottom: 12 },
 });
