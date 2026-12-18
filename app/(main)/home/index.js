@@ -114,10 +114,8 @@ const HomeIndex = () => {
     year: "numeric",
   });
 
-  const displayDate = formattedDate
-    .split(" ")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+  const displayDate =
+    formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
 
   if (isRestoringSession || isHomeLoading) {
     return (
@@ -212,7 +210,9 @@ const HomeIndex = () => {
                   <TouchableOpacity
                     style={styles.passportButton}
                     onPress={() =>
-                      router.push(`/animal/passport/${animal._id}`)
+                      router.push(`/animal/passport/${animal._id}`, {
+                        withAnchor: true,
+                      })
                     }
                   >
                     <Text style={styles.passportText}>Voir le passeport →</Text>
@@ -226,7 +226,16 @@ const HomeIndex = () => {
                         style={styles.animalPicture}
                       />
                       <LinearGradient
-                        colors={["#1B3F32", "rgba(27,63,50,0)"]}
+                        colors={[
+                          "rgba(27,63,50,1)",
+                          "rgba(27,63,50,0.95)",
+                          "rgba(27,63,50,0.8)",
+                          "rgba(27,63,50,0.55)",
+                          "rgba(27,63,50,0.3)",
+                          "rgba(27,63,50,0.1)",
+                          "rgba(27,63,50,0)",
+                        ]}
+                        locations={[0, 0.15, 0.3, 0.5, 0.7, 0.85, 1]}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 0 }}
                         style={styles.gradientOverlay}
@@ -253,7 +262,7 @@ const HomeIndex = () => {
           <View style={styles.titleDisposition}>
             <Text style={styles.titleCard}>Carnet de santé</Text>
             <Text style={styles.titleCardDetails}>
-              {data.healthCount} entrées dans le(s) carnet(s)
+              {data.healthCount} entrée(s) dans le(s) carnet(s)
             </Text>
           </View>
           <Text>→</Text>
@@ -302,11 +311,10 @@ export default HomeIndex;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 30,
+    padding: 25,
     backgroundColor: "#F6F7F2",
   },
   date: {
-    marginTop: 50,
     color: "#728177",
     fontSize: 14,
     marginBottom: 10,
@@ -408,7 +416,8 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 0,
     bottom: 0,
-    width: "26%",
+    left: 0,
+    width: "50%",
   },
   titleAccess: {
     color: "#18372E",

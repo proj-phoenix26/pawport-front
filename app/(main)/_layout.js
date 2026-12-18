@@ -62,6 +62,7 @@ const MainLayout = () => {
           name="animal"
           options={{
             title: "Animaux",
+            popToTopOnBlur: true,
             tabBarIcon: ({ color, size }) => (
               // Empreinte de patte en contour
               <MaterialDesignIcons
@@ -77,6 +78,7 @@ const MainLayout = () => {
           name="treatment"
           options={{
             title: "Santé",
+            popToTopOnBlur: true,
             tabBarIcon: ({ color, size }) => (
               <Feather name="heart" size={size} color={color} />
             ),

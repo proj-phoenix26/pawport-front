@@ -268,6 +268,12 @@ const EditProfile = () => {
     }
   };
 
+  // Test tout les cas de figure des prérequis
+  const hasValidLength = newPassword.length >= 12 && newPassword.length <= 64;
+  const hasUppercase = /[A-Z]/.test(newPassword);
+  const hasNumber = /[0-9]/.test(newPassword);
+  const hasSpecialChar = /[!@#$%^&*(),.?":;{}<>\-_+=]/.test(newPassword);
+
   // Affiche la photo sélectionnée en priorité, sinon la photo enregistrée
   const avatarUri = picture ? picture.uri : user?.avatar;
 
@@ -482,13 +488,24 @@ const EditProfile = () => {
               )}
 
               {/* Informe l'utilisateur des conditions du nouveau mot de passe */}
-              <Text style={styles.description}>
+              <Text style={styles.caracterText}>
                 Le nouveau mot de passe doit respecter les conditions suivantes
-                :{"\n"}• Entre 12 et 64 caractères
-                {"\n"}• Au moins une majuscule
-                {"\n"}• Au moins un chiffre
-                {"\n"}• Au moins un caractère spécial
+                :
               </Text>
+              <View>
+                <Text style={{ color: hasValidLength ? "green" : "#B3261E" }}>
+                  • Entre 12 et 64 caractères
+                </Text>
+                <Text style={{ color: hasUppercase ? "green" : "#B3261E" }}>
+                  • Au moins une majuscule
+                </Text>
+                <Text style={{ color: hasNumber ? "green" : "#B3261E" }}>
+                  • Au moins un chiffre
+                </Text>
+                <Text style={{ color: hasSpecialChar ? "green" : "#B3261E" }}>
+                  • Au moins un caractère spécial
+                </Text>
+              </View>
 
               {/* Informe l'utilisateur avant la modification */}
               <Text style={styles.description}>
@@ -674,7 +691,7 @@ const styles = StyleSheet.create({
 
   errorText: {
     fontSize: 13,
-    color: "#b42318",
+    color: "#B3261E",
   },
 
   successText: {
@@ -682,4 +699,6 @@ const styles = StyleSheet.create({
     color: "#193e32",
     fontWeight: "600",
   },
+
+  caracterText: { color: "#8A9B8E", fontSize: 15, marginBottom: 17 },
 });

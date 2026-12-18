@@ -259,11 +259,11 @@ export default function AddVetScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
+    padding: 25,
     backgroundColor: "#F8FAF7",
   },
   title: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: "700",
     color: "#1B3F32",
     marginBottom: 20,

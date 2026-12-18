@@ -140,16 +140,16 @@ const Signup = () => {
               <Text style={styles.caracterText}>
                 Le mot de passe doit respecter les conditions suivantes :
               </Text>
-              <Text style={{ color: hasValidLength ? "green" : "red" }}>
+              <Text style={{ color: hasValidLength ? "green" : "#B3261E" }}>
                 • Entre 12 et 64 caractères
               </Text>
-              <Text style={{ color: hasUppercase ? "green" : "red" }}>
+              <Text style={{ color: hasUppercase ? "green" : "#B3261E" }}>
                 • Au moins une majuscule
               </Text>
-              <Text style={{ color: hasNumber ? "green" : "red" }}>
+              <Text style={{ color: hasNumber ? "green" : "#B3261E" }}>
                 • Au moins un chiffre
               </Text>
-              <Text style={{ color: hasSpecialChar ? "green" : "red" }}>
+              <Text style={{ color: hasSpecialChar ? "green" : "#B3261E" }}>
                 • Au moins un caractère spécial
               </Text>
               {errorMessage ? (
@@ -260,7 +260,7 @@ const styles = StyleSheet.create({
   loginButton: {
     backgroundColor: "#1A3E32",
     borderRadius: 10,
-    height: 35,
+    height: 40,
     justifyContent: "center",
     marginTop: 20,
   },
@@ -270,5 +270,10 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textAlign: "center",
   },
-  errorText: { color: "#B3261E", fontSize: 14, marginBottom: 12 },
+  errorText: {
+    color: "#B3261E",
+    fontSize: 14,
+    marginBottom: 12,
+    marginTop: 12,
+  },
 });
